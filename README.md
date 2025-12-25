@@ -1,16 +1,8 @@
-# 🚀 BOSS 海投助手 (BOSS Helper)
+# BOSS 海投助手 (BOSS Helper)
 
-[![AGPL-3.0 License](https://img.shields.io/badge/License-AGPL_v3-blue.svg?style=for-the-badge&logo=gnu)](https://www.gnu.org/licenses/agpl-3.0)
-[![GitHub Stars](https://img.shields.io/github/stars/YangShengzhou03/Jobs_helper?style=for-the-badge&logo=github)](https://github.com/YangShengzhou03/Jobs_helper)
-[![GitHub Forks](https://img.shields.io/github/forks/YangShengzhou03/Jobs_helper?style=for-the-badge&logo=github)](https://github.com/YangShengzhou03/Jobs_helper)
-[![GitHub Issues](https://img.shields.io/github/issues/YangShengzhou03/Jobs_helper?style=for-the-badge&logo=github)](https://github.com/YangShengzhou03/Jobs_helper/issues)
-[![GitHub Pull Requests](https://img.shields.io/badge/GitHub-Pull_Requests-blue?style=for-the-badge&logo=github)](https://github.com/YangShengzhou03/Jobs_helper/pulls)
-[![Last Commit](https://img.shields.io/github/last-commit/YangShengzhou03/Jobs_helper?style=for-the-badge&logo=git)](https://github.com/YangShengzhou03/Jobs_helper)
+[![AGPL-3.0 License](https://img.shields.io/badge/License-AGPL_v3-blue.svg?style=for-the-badge&logo=gnu)](https://www.gnu.org/licenses/agpl-3.0) [![GitHub Stars](https://img.shields.io/github/stars/YangShengzhou03/Jobs_helper?style=for-the-badge&logo=github)](https://github.com/YangShengzhou03/Jobs_helper) [![GitHub Forks](https://img.shields.io/github/forks/YangShengzhou03/Jobs_helper?style=for-the-badge&logo=github)](https://github.com/YangShengzhou03/Jobs_helper) [![GitHub Issues](https://img.shields.io/github/issues/YangShengzhou03/Jobs_helper?style=for-the-badge&logo=github)](https://github.com/YangShengzhou03/Jobs_helper/issues) [![GitHub Pull Requests](https://img.shields.io/badge/GitHub-Pull_Requests-blue?style=for-the-badge&logo=github)](https://github.com/YangShengzhou03/Jobs_helper/pulls) [![Last Commit](https://img.shields.io/github/last-commit/YangShengzhou03/Jobs_helper?style=for-the-badge&logo=git)](https://github.com/YangShengzhou03/Jobs_helper)
 
-[![JavaScript](https://img.shields.io/badge/JavaScript-ES6+-yellow?style=flat-square&logo=javascript)](https://developer.mozilla.org/en-US/docs/Web/JavaScript)
-[![Tampermonkey](https://img.shields.io/badge/Tampermonkey-8.15+-green?style=flat-square&logo=tampermonkey)](https://www.tampermonkey.net/)
-[![Chrome](https://img.shields.io/badge/Chrome-88+-blue?style=flat-square&logo=google-chrome)](https://www.google.com/chrome/)
-[![Firefox](https://img.shields.io/badge/Firefox-85+-orange?style=flat-square&logo=firefox-browser)](https://www.mozilla.org/firefox/)
+[![JavaScript](https://img.shields.io/badge/JavaScript-ES6+-yellow?style=flat-square&logo=javascript)](https://developer.mozilla.org/en-US/docs/Web/JavaScript) [![Tampermonkey](https://img.shields.io/badge/Tampermonkey-8.15+-green?style=flat-square&logo=tampermonkey)](https://www.tampermonkey.net/) [![Chrome](https://img.shields.io/badge/Chrome-88+-blue?style=flat-square&logo=google-chrome)](https://www.google.com/chrome/) [![Firefox](https://img.shields.io/badge/Firefox-85+-orange?style=flat-square&logo=firefox-browser)](https://www.mozilla.org/firefox/)
 
 ---
 
@@ -36,37 +28,24 @@
 
 ## 技术架构
 
-### 系统架构
+### 系统架构 (实际单文件架构)
 
 ```
-BOSS海投助手架构 (单文件模块化设计)
-├── 核心功能类 (Core Classes)
-│   ├── StorageManager - 存储管理
-│   ├── StatePersistence - 状态持久化
-│   ├── HRInteractionManager - HR交互管理
-│   ├── Core - 核心业务逻辑
-│   └── UI - 用户界面管理
-├── UI组件 (UI Components)
-│   ├── 控制面板系统
-│   ├── 主题管理系统
-│   ├── 交互反馈组件
-│   └── 可拖拽面板
-├── 数据管理 (Data Management)
-│   ├── 本地存储管理
-│   ├── 会话状态维护
-│   ├── 配置持久化
-│   └── 历史记录管理
-├── 工具函数 (Utility Functions)
-│   ├── DOM操作工具
-│   ├── 异步处理工具
-│   ├── 错误处理系统
-│   └── 智能匹配算法
-└── 配置管理 (Configuration)
-    ├── 运行时配置
-    ├── 选择器配置
-    ├── 延迟配置
-    └── 常量定义
+BOSS海投助手架构 (单文件完整实现)
+├── Boss_helper.js (完整功能单文件)
+│   ├── 存储管理模块 (StorageManager)
+│   ├── 状态持久化模块 (StatePersistence)  
+│   ├── HR交互管理模块 (HRInteractionManager)
+│   ├── 核心业务逻辑 (Core)
+│   ├── 用户界面模块 (UI)
+│   ├── 配置常量定义 (CONFIG)
+│   ├── 工具函数集合
+│   ├── 消息处理系统
+│   └── 全局状态管理 (state)
+└── 无外部依赖文件
 ```
+
+**注意**：本项目采用单文件架构设计，所有功能模块都集成在 `Boss_helper.js` 一个文件中，无需额外的构建过程或依赖管理。
 
 ### 技术栈
 
@@ -105,10 +84,12 @@ BOSS海投助手架构 (单文件模块化设计)
 #### 方法二：手动安装
 
 1. 访问项目 GitHub 页面：https://github.com/YangShengzhou03/Jobs_helper
-2. 下载 `Boss_helper.js` 文件
+2. 下载 `Boss_helper.js` 文件（注意：这是单文件完整版，包含所有功能）
 3. 在脚本管理器中点击"新建脚本"
 4. 粘贴文件内容并保存
 5. 刷新 BOSS 直聘页面即可使用
+
+**注意**：本项目采用单文件架构，所有功能模块都集成在 `Boss_helper.js` 一个文件中，无需额外依赖文件。
 
 ## 快速开始
 
@@ -186,16 +167,27 @@ async function handleSmartReply(hrMessage) {
 
 ## 配置说明
 
-### 基本配置
+### 基本配置 (实际代码配置)
 
 ```javascript
-// config.js - 主要配置项
+// Boss_helper.js - 主要配置项
 const CONFIG = {
-  BASIC_INTERVAL: 1000, // 基础操作间隔(ms)
-  OPERATION_INTERVAL: 800, // 具体操作间隔(ms)
-  MAX_REPLIES_FREE: 5, // 免费版AI回复次数
-  MAX_REPLIES_PREMIUM: 10, // 高级版AI回复次数
-  DEFAULT_AI_ROLE: "求职者角色设定", // AI默认人设
+  BASIC_INTERVAL: 1000,        // 基础操作间隔(ms)
+  OPERATION_INTERVAL: 1200,    // 具体操作间隔(ms)
+  DELAYS: {
+    SHORT: 30,
+    MEDIUM_SHORT: 200,
+    DICT_LIST_LOAD: 300,
+    RESUME_LIST_LOAD: 500,
+    POSITION_DETAIL_LOAD: 800,
+    LONG: 1000,
+  },
+  AI: {
+    MAX_REPLIES_FREE: 5,      // 免费版AI回复次数
+    MAX_REPLIES_PREMIUM: 10,    // 高级版AI回复次数
+    DEFAULT_ROLE: "你是求职的应届生正在面对HR，回复需满足：20字内，编造专业对口/实习经验/证书任一岗位优势；被问个人信息或岗位条件，直接配合提供合理数据；全程积极真诚无拒绝言辞。",
+  },
+  // ... 更多配置项
 };
 ```
 
@@ -240,19 +232,17 @@ const CONFIG = {
 
 ## 开发指南
 
-### 项目结构
+### 实际项目结构
 
 ```
 jobs-helper/
-├── Boss_helper.js      # 主入口文件 (包含所有功能模块)
-│   ├── StorageManager     # 存储管理类
-│   ├── StatePersistence   # 状态持久化类
-│   ├── HRInteractionManager # HR交互管理类
-│   ├── Core               # 核心业务逻辑
-│   ├── UI                 # 用户界面组件
-│   ├── 配置常量与工具函数
-│   └── 全局状态管理
-└── README.md           # 项目说明
+├── Boss_helper.js      # 主脚本文件 (完整功能单文件)
+├── LICENSE            # AGPL-3.0 开源协议
+├── README.md          # 中文项目文档
+├── README.en.md       # 英文项目文档
+└── 预览图/            # 功能截图展示
+    ├── 智能聊天面板.png
+    └── 自动沟通面板.png
 ```
 
 ### 开发环境搭建
@@ -280,7 +270,7 @@ git clone https://github.com/YangShengzhou03/Jobs_helper.git
 
 ## 版本历史
 
-### v1.2.3.8 (当前版本)
+### v1.2.3.8 (当前版本) - 2024年12月
 
 - 增强 AI 回复稳定性
 - 优化控制面板 UI

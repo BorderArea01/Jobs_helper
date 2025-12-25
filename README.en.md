@@ -1,24 +1,16 @@
 <div align="center">
 
-# 🚀 BOSS 海投助手 (BOSS Helper)
+# BOSS 海投助手 (BOSS Helper)
 
-[![AGPL-3.0 License](https://img.shields.io/badge/License-AGPL_v3-blue.svg?style=for-the-badge&logo=gnu)](https://www.gnu.org/licenses/agpl-3.0)
-[![GitHub Stars](https://img.shields.io/github/stars/YangShengzhou03/Jobs_helper?style=for-the-badge&logo=github)](https://github.com/YangShengzhou03/Jobs_helper)
-[![GitHub Forks](https://img.shields.io/github/forks/YangShengzhou03/Jobs_helper?style=for-the-badge&logo=github)](https://github.com/YangShengzhou03/Jobs_helper)
-[![GitHub Issues](https://img.shields.io/github/issues/YangShengzhou03/Jobs_helper?style=for-the-badge&logo=github)](https://github.com/YangShengzhou03/Jobs_helper/issues)
-[![GitHub Pull Requests](https://img.shields.io/badge/GitHub-Pull_Requests-blue?style=for-the-badge&logo=github)](https://github.com/YangShengzhou03/Jobs_helper/pulls)
-[![Last Commit](https://img.shields.io/github/last-commit/YangShengzhou03/Jobs_helper?style=for-the-badge&logo=git)](https://github.com/YangShengzhou03/Jobs_helper)
+[![AGPL-3.0 License](https://img.shields.io/badge/License-AGPL_v3-blue.svg?style=for-the-badge&logo=gnu)](https://www.gnu.org/licenses/agpl-3.0) [![GitHub Stars](https://img.shields.io/github/stars/YangShengzhou03/Jobs_helper?style=for-the-badge&logo=github)](https://github.com/YangShengzhou03/Jobs_helper) [![GitHub Forks](https://img.shields.io/github/forks/YangShengzhou03/Jobs_helper?style=for-the-badge&logo=github)](https://github.com/YangShengzhou03/Jobs_helper) [![GitHub Issues](https://img.shields.io/github/issues/YangShengzhou03/Jobs_helper?style=for-the-badge&logo=github)](https://github.com/YangShengzhou03/Jobs_helper/issues) [![GitHub Pull Requests](https://img.shields.io/badge/GitHub-Pull_Requests-blue?style=for-the-badge&logo=github)](https://github.com/YangShengzhou03/Jobs_helper/pulls) [![Last Commit](https://img.shields.io/github/last-commit/YangShengzhou03/Jobs_helper?style=for-the-badge&logo=git)](https://github.com/YangShengzhou03/Jobs_helper)
 
-[![JavaScript](https://img.shields.io/badge/JavaScript-ES6+-yellow?style=flat-square&logo=javascript)](https://developer.mozilla.org/en-US/docs/Web/JavaScript)
-[![Tampermonkey](https://img.shields.io/badge/Tampermonkey-8.15+-green?style=flat-square&logo=tampermonkey)](https://www.tampermonkey.net/)
-[![Chrome](https://img.shields.io/badge/Chrome-88+-blue?style=flat-square&logo=google-chrome)](https://www.google.com/chrome/)
-[![Firefox](https://img.shields.io/badge/Firefox-85+-orange?style=flat-square&logo=firefox-browser)](https://www.mozilla.org/firefox/)
+[![JavaScript](https://img.shields.io/badge/JavaScript-ES6+-yellow?style=flat-square&logo=javascript)](https://developer.mozilla.org/en-US/docs/Web/JavaScript) [![Tampermonkey](https://img.shields.io/badge/Tampermonkey-8.15+-green?style=flat-square&logo=tampermonkey)](https://www.tampermonkey.net/) [![Chrome](https://img.shields.io/badge/Chrome-88+-blue?style=flat-square&logo=google-chrome)](https://www.google.com/chrome/) [![Firefox](https://img.shields.io/badge/Firefox-85+-orange?style=flat-square&logo=firefox-browser)](https://www.mozilla.org/firefox/)
 
 ---
 
 **If this project helps you, please give it a Star to show your support!**
 
-[![Star History Chart](https://api.star-history.com/svg?repos=YangShengzhou03/Jobs_helper&type=Date)](https://star-history.com/#YangShengzhou03/Jobs_helper&Date)
+[Star History Chart](https://api.star-history.com/svg?repos=YangShengzhou03/Jobs_helper&type=Date)
 
 </div>
 
@@ -108,10 +100,12 @@ BOSS海投助手架构 (单文件模块化设计)
 #### 方法二：手动安装
 
 1. 访问项目 GitHub 页面：https://github.com/YangShengzhou03/Jobs_helper
-2. 下载 `Boss_helper.js` 文件
+2. 下载 `Boss_helper.js` 文件（注意：这是完整功能的单文件版本）
 3. 在脚本管理器中点击"新建脚本"
 4. 粘贴文件内容并保存
 5. 刷新 BOSS 直聘页面即可使用
+
+**注意**：本项目采用单文件架构，所有功能模块都集成在 `Boss_helper.js` 一个文件中，无需额外依赖文件。
 
 ## 快速开始
 
@@ -186,16 +180,27 @@ async function handleAIReply(hrMessage) {
 
 ## 配置说明
 
-### 基本配置
+### Basic Configuration (Actual Code Configuration)
 
 ```javascript
-// config.js - 主要配置项
+// Boss_helper.js - Main configuration items
 const CONFIG = {
-  BASIC_INTERVAL: 1000, // 基础操作间隔(ms)
-  OPERATION_INTERVAL: 800, // 具体操作间隔(ms)
-  MAX_REPLIES_FREE: 5, // 免费版AI回复次数
-  MAX_REPLIES_PREMIUM: 10, // 高级版AI回复次数
-  DEFAULT_AI_ROLE: "求职者角色设定", // AI默认人设
+  BASIC_INTERVAL: 1000,        // Basic operation interval (ms)
+  OPERATION_INTERVAL: 1200,  // Specific operation interval (ms)
+  DELAYS: {
+    SHORT: 30,
+    MEDIUM_SHORT: 200,
+    DICT_LIST_LOAD: 300,
+    RESUME_LIST_LOAD: 500,
+    POSITION_DETAIL_LOAD: 800,
+    LONG: 1000,
+  },
+  AI: {
+    MAX_REPLIES_FREE: 5,     // Free version AI reply limit
+    MAX_REPLIES_PREMIUM: 10, // Premium version AI reply limit
+    DEFAULT_ROLE: "你是求职的应届生正在面对HR，回复需满足：20字内，编造专业对口/实习经验/证书任一岗位优势；被问个人信息或岗位条件，直接配合提供合理数据；全程积极真诚无拒绝言辞。",
+  },
+  // ... More configuration items
 };
 ```
 
@@ -238,19 +243,17 @@ const CONFIG = {
 
 ## 开发指南
 
-### 项目结构
+### Actual Project Structure
 
 ```
 jobs-helper/
-├── 📄 Boss_helper.js      # 主入口文件（包含所有模块）
-│   ├── StorageManager     # 存储管理类
-│   ├── StatePersistence   # 状态持久化类
-│   ├── HRInteractionManager # HR交互管理类
-│   ├── Core               # 核心业务逻辑
-│   ├── UI                 # 用户界面组件
-│   ├── 配置常量和工具函数
-│   └── 全局状态管理
-└── 📄 README.md           # 项目文档
+├── 📄 Boss_helper.js      # Main script file (complete functionality in single file)
+├── 📄 LICENSE            # AGPL-3.0 open source license
+├── 📄 README.md          # Chinese project documentation
+├── 📄 README.en.md       # English project documentation
+└── 📄 预览图/            # Feature screenshots
+    ├── 智能聊天面板.png
+    └── 自动沟通面板.png
 ```
 
 ### 开发环境搭建
@@ -278,26 +281,26 @@ git clone https://github.com/YangShengzhou03/Jobs_helper.git
 
 ## 版本历史
 
-### v1.2.3 (当前版本)
+### v1.2.3.8 (Current Version) - December 2024
 
-- ✅ 增强 AI 回复稳定性
-- ✅ 优化控制面板 UI
-- ✅ 修复已知浏览器兼容性问题
-- ✅ 改进反检测能力
+- Enhanced AI reply stability
+- Optimized control panel UI
+- Fixed known browser compatibility issues
+- Improved anti-detection capabilities
 
 ### v1.1.0
 
-- ✅ 添加图片简历发送功能
-- ✅ 增强筛选条件配置
-- ✅ 改进日志系统
-- ✅ 优化性能
+- Added image resume sending feature
+- Enhanced filter condition configuration
+- Improved logging system
+- Optimized performance
 
 ### v1.0.0
 
-- 🎉 初始版本发布
-- ✅ 基础自动化投递功能
-- ✅ AI 智能回复系统
-- ✅ 可视化控制面板
+- Initial version release
+- Basic automated job application functionality
+- AI intelligent reply system
+- Visual control panel
 
 ## 贡献指南
 
@@ -323,21 +326,21 @@ git clone https://github.com/YangShengzhou03/Jobs_helper.git
 
 ### 允许的行为
 
-- ✅ 免费使用和分发软件
-- ✅ 学习和研究源代码
-- ✅ 提交改进和修复
-- ✅ 在遵守许可证的前提下进行商业使用
+- Free use and distribution of software
+- Learning and studying source code
+- Submitting improvements and fixes
+- Commercial use under license compliance
 
 ### Required Compliance Rules
 
-- 📛 Modified versions must be open source and retain copyright notices
-- 📛 Distribution must include the original license
-- 📛 Cannot remove author information and change descriptions
-- 📛 Derivative works based on this project must use the same license
+- Modified versions must be open source and retain copyright notices
+- Distribution must include the original license
+- Cannot remove author information and change descriptions
+- Derivative works based on this project must use the same license
 
 Full license content: [AGPL-3.0 License Full Text](https://www.gnu.org/licenses/agpl-3.0.html)
 
-## 🐛 Issue Reporting
+## Issue Reporting
 
 ### Common Issues
 
@@ -363,7 +366,7 @@ Please report issues through:
 2. **Issue Template**: Use the provided issue template
 3. **Required Information**: Include browser version, error logs, reproduction steps
 
-## 📞 Support & Contact
+## Support & Contact
 
 ### Official Channels
 
@@ -381,7 +384,7 @@ Please report issues through:
 
 For business cooperation needs, please email and indicate "BOSS Helper Cooperation".
 
-## 💖 Acknowledgments
+## Acknowledgments
 
 Thanks to all developers, testers, and users who have contributed to this project!
 
@@ -395,9 +398,9 @@ Special thanks to:
 
 <div align="center">
 
-**🌟 If this project helps you, please give it a Star to show your support!**
+**If this project helps you, please give it a Star to show your support!**
 
-[![Star History Chart](https://api.star-history.com/svg?repos=YangShengzhou03/Jobs_helper&type=Date)](https://star-history.com/#YangShengzhou03/Jobs_helper&Date)
+[Star History Chart](https://api.star-history.com/svg?repos=YangShengzhou03/Jobs_helper&type=Date)
 
 </div>
 
@@ -405,4 +408,4 @@ Special thanks to:
 
 *Last Updated: December 2024*  
 *Developed and maintained by Yangshengzhou*  
-*Wishing every job seeker finds their ideal job!* 💼✨
+*Wishing every job seeker finds their ideal job!*

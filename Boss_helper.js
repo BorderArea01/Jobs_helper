@@ -1401,36 +1401,6 @@
       });
     },
 
-    async scrollUserList() {
-      const userList = document.querySelector(
-        'div[data-v-35229736=""].user-list'
-      );
-      if (!userList) return;
-
-      const userItems = userList.querySelectorAll('li[role="listitem"]');
-      let currentIndex = 0;
-
-      for (let i = 0; i < userItems.length; i++) {
-        if (userItems[i].classList.contains("last-clicked")) {
-          currentIndex = i;
-          break;
-        }
-      }
-
-      const nextIndex = currentIndex + 1;
-      if (nextIndex < userItems.length) {
-        const nextItem = userItems[nextIndex];
-        nextItem.scrollIntoView({
-          behavior: "smooth",
-          block: "center",
-        });
-
-        this.log(`自动滚动到第 ${nextIndex + 1} 个用户`);
-      } else {
-        this.log("已到达用户列表末尾");
-      }
-    },
-
     _makeDraggable(panel) {
       const header = panel.querySelector(".boss-header, .boss-chat-header");
 
@@ -3190,13 +3160,13 @@
 
     async startProcessing() {
       if (location.pathname.includes("/jobs")) await this.autoScrollJobList();
-
-      while (state.isRunning) {
-        if (location.pathname.includes("/jobs")) await this.processJobList();
-        else if (location.pathname.includes("/chat"))
-          await this.handleChatPage();
-        await this.delay(this.basicInterval);
-      }
+      else if (location.pathname.includes("/chat"))
+        while (state.isRunning) {
+          if (location.pathname.includes("/jobs")) await this.processJobList();
+          else if (location.pathname.includes("/chat"))
+            await this.handleChatPage();
+          await this.delay(this.basicInterval);
+        }
     },
 
     async autoScrollJobList() {
@@ -3416,6 +3386,39 @@
       }
 
       await this.setupMessageObserver(hrKey);
+    },
+
+    async scrollUserList() {
+      const userListContent = document.querySelector(".user-list-content");
+      if (userListContent) {
+        const totalHeight = userListContent.scrollHeight;
+        const clientHeight = userListContent.clientHeight;
+        const maxScrollTop = totalHeight - clientHeight;
+
+        if (maxScrollTop <= 0) {
+          return;
+        }
+
+        const scrollSteps = Math.floor(Math.random() * 3) + 3;
+
+        for (let i = 0; i < scrollSteps; i++) {
+          const randomTop = Math.floor(Math.random() * maxScrollTop);
+
+          userListContent.scrollTo({
+            top: randomTop,
+            behavior: "smooth",
+          });
+
+          const randomDelay = Math.floor(Math.random() * 2000) + 1000;
+          await this.delay(randomDelay);
+        }
+
+        const finalPosition = Math.random() > 0.5 ? maxScrollTop : 0;
+        userListContent.scrollTo({
+          top: finalPosition,
+          behavior: "smooth",
+        });
+      }
     },
 
     resetMessageState() {
