@@ -10,7 +10,7 @@
 // @supportURL   https://github.com/yangshengzhou03
 // @homepageURL  https://gitee.com/yangshengzhou
 // @license      AGPL-3.0-or-later
-// @icon         https://gitee.com/Yangshengzhou/jobs_helper/raw/Boss/icon.ico
+// @icon         https://gitee.com/Yangshengzhou/jobs_helper/raw/Boss/icon.png
 // @connect      zhipin.com
 // @connect      spark-api-open.xf-yun.com
 // @noframes
