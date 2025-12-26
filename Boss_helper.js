@@ -3160,13 +3160,13 @@
 
     async startProcessing() {
       if (location.pathname.includes("/jobs")) await this.autoScrollJobList();
-      else if (location.pathname.includes("/chat"))
-        while (state.isRunning) {
-          if (location.pathname.includes("/jobs")) await this.processJobList();
-          else if (location.pathname.includes("/chat"))
-            await this.handleChatPage();
-          await this.delay(this.basicInterval);
-        }
+
+      while (state.isRunning) {
+        if (location.pathname.includes("/jobs")) await this.processJobList();
+        else if (location.pathname.includes("/chat"))
+          await this.handleChatPage();
+        await this.delay(this.basicInterval);
+      }
     },
 
     async autoScrollJobList() {
