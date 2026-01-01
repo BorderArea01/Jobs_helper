@@ -54,8 +54,7 @@
       },
     },
     AI: {
-      MAX_REPLIES_FREE: 5,
-      MAX_REPLIES_PREMIUM: 10,
+      MAX_REPLIES: 30,
       DEFAULT_ROLE:
         "你是求职的应届生正在面对HR，回复需满足：20字内，编造专业对口/实习经验/证书任一岗位优势；被问个人信息或岗位条件，直接配合提供合理数据；全程积极真诚无拒绝言辞。",
     },
@@ -542,20 +541,6 @@
         state.activation.activatedAt = activationDate;
         state.activation.cardKey = cardKey;
         this.updateActivationUI();
-
-        // 异步进行网络验证（不影响启动）
-        this.verifyCardKey(cardKey)
-          .then((isValid) => {
-            if (!isValid) {
-              this.clearActivation();
-              Core.log("激活码已失效，请重新激活");
-            }
-          })
-          .catch((error) => {
-            // 网络验证失败不影响当前激活状态，仅记录日志
-            Core.log(`激活码网络验证失败: ${error.message}`);
-          });
-
         return true;
       }
 
@@ -1642,6 +1627,12 @@
       const isActivationBtn = title === "激活插件";
       const isActivated = state.activation.isActivated;
 
+      // 如果是激活按钮且插件已激活，设置按钮为禁用状态
+      if (isActivationBtn && isActivated) {
+        btn.disabled = true;
+        btn.title = "插件已激活";
+      }
+
       btn.style.cssText = `
             width: 32px;
             height: 32px;
@@ -1652,7 +1643,9 @@
                 ? "var(--accent-color)"
                 : "var(--accent-color)"
             };
-            cursor: ${isActivationBtn && isActivated ? "default" : "pointer"};
+            cursor: ${
+              isActivationBtn && isActivated ? "not-allowed" : "pointer"
+            };
             font-size: 16px;
             transition: all 0.2s ease;
             display: flex;
@@ -1660,7 +1653,7 @@
             align-items: center;
             color: var(--primary-color);
             overflow: hidden;
-            opacity: ${isActivationBtn && isActivated ? "0.7" : "1"};
+            opacity: ${isActivationBtn && isActivated ? "0.5" : "1"};
         `;
 
       if (icon.includes("<svg")) {
