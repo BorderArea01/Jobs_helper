@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         BOSS海投助手
 // @namespace    https://github.com/yangshengzhou03
-// @version      1.2.3.8
+// @version      1.2.4.0
 // @description  求职工具！Yangshengzhou开发用于提高BOSS直聘投递效率，批量沟通，高效求职
 // @author       Yangshengzhou
 // @match        https://www.zhipin.com/web/*
@@ -54,8 +54,7 @@
       },
     },
     AI: {
-      MAX_REPLIES_FREE: 5,
-      MAX_REPLIES_PREMIUM: 10,
+      MAX_REPLIES: 30,
       DEFAULT_ROLE:
         "你是求职的应届生正在面对HR，回复需满足：20字内，编造专业对口/实习经验/证书任一岗位优势；被问个人信息或岗位条件，直接配合提供合理数据；全程积极真诚无拒绝言辞。",
     },
@@ -86,6 +85,39 @@
     },
   };
 
+  // 统一的存储键名常量
+  const STORAGE_KEYS = {
+    THEME: "theme",
+    SHOW_WELCOME_MESSAGE: "showWelcomeMessage",
+    BASIC_INTERVAL: "basicInterval",
+    OPERATION_INTERVAL: "operationInterval",
+    USE_AUTO_SEND_RESUME: "useAutoSendResume",
+    AUTO_SCROLL_SPEED: "autoScrollSpeed",
+    CUSTOM_PHRASES: "customPhrases",
+    CLICK_DELAY: "clickDelay",
+    NOTIFICATIONS_ENABLED: "notificationsEnabled",
+    NOTIFICATION_SOUND: "notificationSound",
+    AI_ROLE: "aiRole",
+    AUTO_REPLY: "autoReply",
+    USE_AUTO_SEND_IMAGE_RESUME: "useAutoSendImageResume",
+    IMAGE_RESUME_DATA: "imageResumeData",
+    COMMUNICATION_MODE: "communicationMode",
+    RECRUITER_ACTIVITY_STATUS: "recruiterActivityStatus",
+    EXCLUDE_HEADHUNTERS: "excludeHeadhunters",
+    IMAGE_RESUMES: "imageResumes",
+    KEYWORD_REPLIES: "keywordReplies",
+    IS_PREMIUM_USER: "isPremiumUser",
+    AI_REPLY_COUNT: "aiReplyCount",
+    LAST_AI_DATE: "lastAiDate",
+    USE_AI_REPLY: "useAiReply",
+    ACTIVATION_STATUS: "activationStatus",
+    ACTIVATION_CODE: "activationCode",
+    CARD_KEY: "cardKey",
+    ACTIVATION_DATE: "activationDate",
+    DAILY_COMMUNICATION_COUNT: "dailyCommunicationCount",
+    LAST_COMMUNICATION_DATE: "lastCommunicationDate",
+  };
+
   const state = {
     isRunning: false,
     currentIndex: 0,
@@ -97,30 +129,41 @@
 
     ui: {
       isMinimized: false,
-      theme: localStorage.getItem("theme") || "light",
+      theme: localStorage.getItem(STORAGE_KEYS.THEME) || "light",
       showWelcomeMessage: JSON.parse(
-        localStorage.getItem("showWelcomeMessage") || "true"
+        localStorage.getItem(STORAGE_KEYS.SHOW_WELCOME_MESSAGE) || "true"
       ),
     },
 
     hrInteractions: {
       processedHRs: new Set(
-        JSON.parse(localStorage.getItem("processedHRs") || "[]")
+        JSON.parse(
+          localStorage.getItem(CONFIG.STORAGE_KEYS.PROCESSED_HRS) || "[]"
+        )
       ),
       sentGreetingsHRs: new Set(
-        JSON.parse(localStorage.getItem("sentGreetingsHRs") || "[]")
+        JSON.parse(
+          localStorage.getItem(CONFIG.STORAGE_KEYS.SENT_GREETINGS_HRS) || "[]"
+        )
       ),
       sentResumeHRs: new Set(
-        JSON.parse(localStorage.getItem("sentResumeHRs") || "[]")
+        JSON.parse(
+          localStorage.getItem(CONFIG.STORAGE_KEYS.SENT_RESUME_HRS) || "[]"
+        )
       ),
       sentImageResumeHRs: new Set(
-        JSON.parse(localStorage.getItem("sentImageResumeHRs") || "[]")
+        JSON.parse(
+          localStorage.getItem(CONFIG.STORAGE_KEYS.SENT_IMAGE_RESUME_HRS) ||
+            "[]"
+        )
       ),
     },
 
     ai: {
-      replyCount: JSON.parse(localStorage.getItem("aiReplyCount") || "0"),
-      lastAiDate: localStorage.getItem("lastAiDate") || "",
+      replyCount: JSON.parse(
+        localStorage.getItem(STORAGE_KEYS.AI_REPLY_COUNT) || "0"
+      ),
+      lastAiDate: localStorage.getItem(STORAGE_KEYS.LAST_AI_DATE) || "",
       useAiReply: true,
     },
 
@@ -129,33 +172,84 @@
     },
 
     user: {
-      isPremiumUser: localStorage.getItem("isPremiumUser") === "true",
+      isPremiumUser:
+        localStorage.getItem(STORAGE_KEYS.IS_PREMIUM_USER) === "true",
     },
 
     settings: {
       useAutoSendResume: JSON.parse(
-        localStorage.getItem("useAutoSendResume") || "true"
+        localStorage.getItem(STORAGE_KEYS.USE_AUTO_SEND_RESUME) || "false"
       ),
-      useAutoSendImageResume: JSON.parse(
-        localStorage.getItem("useAutoSendImageResume") || "false"
-      ),
-      imageResumes: JSON.parse(localStorage.getItem("imageResumes") || "[]"),
       autoScrollSpeed: parseInt(
-        localStorage.getItem("autoScrollSpeed") || "500"
+        localStorage.getItem(STORAGE_KEYS.AUTO_SCROLL_SPEED) || "500"
       ),
-      customPhrases: JSON.parse(localStorage.getItem("customPhrases") || "[]"),
-      keywordReplies: JSON.parse(
-        localStorage.getItem("keywordReplies") || "[]"
+      customPhrases: JSON.parse(
+        localStorage.getItem(STORAGE_KEYS.CUSTOM_PHRASES) || "[]"
       ),
       actionDelays: {
-        click: parseInt(localStorage.getItem("clickDelay") || "130"),
+        click: parseInt(
+          localStorage.getItem(STORAGE_KEYS.CLICK_DELAY) || "130"
+        ),
       },
       notifications: {
         enabled: JSON.parse(
-          localStorage.getItem("notificationsEnabled") || "true"
+          localStorage.getItem(STORAGE_KEYS.NOTIFICATIONS_ENABLED) || "true"
         ),
-        sound: JSON.parse(localStorage.getItem("notificationSound") || "true"),
+        sound: JSON.parse(
+          localStorage.getItem(STORAGE_KEYS.NOTIFICATION_SOUND) || "true"
+        ),
       },
+      ai: {
+        role:
+          localStorage.getItem(STORAGE_KEYS.AI_ROLE) ||
+          "你是求职的应届生正在面对HR，回复需满足：20字内，编造专业对口/实习经验/证书任一岗位优势；被问个人信息或岗位条件，直接配合提供合理数据；全程积极真诚无拒绝言辞。",
+      },
+      autoReply: JSON.parse(
+        localStorage.getItem(STORAGE_KEYS.AUTO_REPLY) || "false"
+      ),
+      useAutoSendImageResume: JSON.parse(
+        localStorage.getItem(STORAGE_KEYS.USE_AUTO_SEND_IMAGE_RESUME) || "false"
+      ),
+      imageResumeData:
+        localStorage.getItem(STORAGE_KEYS.IMAGE_RESUME_DATA) || null,
+      communicationMode:
+        localStorage.getItem(STORAGE_KEYS.COMMUNICATION_MODE) || "new-only",
+      recruiterActivityStatus: JSON.parse(
+        localStorage.getItem(STORAGE_KEYS.RECRUITER_ACTIVITY_STATUS) ||
+          '["不限"]'
+      ),
+      excludeHeadhunters: JSON.parse(
+        localStorage.getItem(STORAGE_KEYS.EXCLUDE_HEADHUNTERS) || "false"
+      ),
+      imageResumes: JSON.parse(
+        localStorage.getItem(STORAGE_KEYS.IMAGE_RESUMES) || "[]"
+      ),
+      keywordReplies: JSON.parse(
+        localStorage.getItem(STORAGE_KEYS.KEYWORD_REPLIES) || "[]"
+      ),
+      intervals: {
+        basic: parseInt(
+          localStorage.getItem(STORAGE_KEYS.BASIC_INTERVAL) ||
+            CONFIG.BASIC_INTERVAL.toString()
+        ),
+        operation: parseInt(
+          localStorage.getItem(STORAGE_KEYS.OPERATION_INTERVAL) ||
+            CONFIG.OPERATION_INTERVAL.toString()
+        ),
+      },
+    },
+
+    activation: {
+      isActivated:
+        localStorage.getItem(STORAGE_KEYS.ACTIVATION_STATUS) === "true",
+      activationCode: localStorage.getItem(STORAGE_KEYS.ACTIVATION_CODE) || "",
+      cardKey: localStorage.getItem(STORAGE_KEYS.CARD_KEY) || "",
+      activatedAt: localStorage.getItem(STORAGE_KEYS.ACTIVATION_DATE) || "",
+      dailyCommunicationCount: JSON.parse(
+        localStorage.getItem(STORAGE_KEYS.DAILY_COMMUNICATION_COUNT) || "0"
+      ),
+      lastCommunicationDate:
+        localStorage.getItem(STORAGE_KEYS.LAST_COMMUNICATION_DATE) || "",
     },
   };
 
@@ -321,6 +415,232 @@
       } catch (error) {
         Core.log(`加载状态失败: ${error.message}`);
       }
+    }
+  }
+
+  class ActivationManager {
+    static async activateWithCardKey(cardKey) {
+      try {
+        if (!this.validateCardKey(cardKey)) {
+          throw new Error("激活码格式不正确");
+        }
+
+        const apiUrl = `http://112.124.60.16/api/public/card-keys/verify/${cardKey}`;
+
+        const proxyUrl = `https://api.allorigins.win/get?url=${encodeURIComponent(
+          apiUrl
+        )}`;
+
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 10000);
+
+        const response = await fetch(proxyUrl, {
+          method: "GET",
+          mode: "cors",
+          headers: { "Content-Type": "application/json" },
+          signal: controller.signal,
+        });
+
+        clearTimeout(timeoutId);
+
+        if (!response.ok) {
+          throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+        }
+
+        const responseText = await response.text();
+        let data;
+        try {
+          const parsed = JSON.parse(responseText);
+          if (parsed.contents) {
+            data = JSON.parse(parsed.contents);
+          } else {
+            throw new Error("代理响应格式错误");
+          }
+        } catch (e) {
+          throw new Error("代理响应格式错误");
+        }
+
+        if (data.code === 200 && data.message === "success") {
+          state.activation.isActivated = true;
+          state.activation.activatedAt = new Date().toISOString();
+          state.activation.cardKey = cardKey;
+
+          localStorage.setItem("activationStatus", "true");
+          localStorage.setItem("activationDate", state.activation.activatedAt);
+          localStorage.setItem("cardKey", cardKey);
+
+          this.updateActivationUI();
+
+          return true;
+        } else {
+          throw new Error(data.message || "激活码无效或已过期");
+        }
+      } catch (error) {
+        throw new Error(error.message);
+      }
+    }
+
+    static validateCardKey(cardKey) {
+      const keyPattern = /^[A-Za-z0-9]{32}$/;
+      return keyPattern.test(cardKey);
+    }
+
+    static async verifyCardKey(cardKey) {
+      try {
+        if (!this.validateCardKey(cardKey)) {
+          throw new Error("激活码格式不正确");
+        }
+
+        const apiUrl = `http://112.124.60.16/api/public/card-keys/verify/${cardKey}`;
+
+        const proxyUrl = `https://api.allorigins.win/get?url=${encodeURIComponent(
+          apiUrl
+        )}`;
+
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 10000);
+
+        const response = await fetch(proxyUrl, {
+          method: "GET",
+          mode: "cors",
+          headers: { "Content-Type": "application/json" },
+          signal: controller.signal,
+        });
+
+        clearTimeout(timeoutId);
+
+        if (!response.ok) {
+          throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+        }
+
+        const responseText = await response.text();
+        let data;
+        try {
+          const parsed = JSON.parse(responseText);
+          if (parsed.contents) {
+            data = JSON.parse(parsed.contents);
+          } else {
+            throw new Error("代理响应格式错误");
+          }
+        } catch (e) {
+          throw new Error("代理响应格式错误");
+        }
+
+        if (data.code === 200 && data.message === "success") {
+          return true;
+        } else {
+          throw new Error(data.message || "激活码无效或已过期");
+        }
+      } catch (error) {
+        throw new Error("验证失败：" + error.message);
+      }
+    }
+
+    static verifyCardKeyWithIframe(cardKey) {
+      return new Promise((resolve, reject) => {
+        const iframe = document.createElement("iframe");
+        iframe.style.display = "none";
+
+        const timeoutId = setTimeout(() => {
+          if (iframe.parentNode) {
+            iframe.parentNode.removeChild(iframe);
+          }
+          reject(new Error("激活服务器响应超时"));
+        }, 15000);
+
+        const messageHandler = (event) => {
+          if (event.origin === "https://112.124.60.16") {
+            clearTimeout(timeoutId);
+            if (iframe.parentNode) {
+              iframe.parentNode.removeChild(iframe);
+            }
+            document.removeEventListener("message", messageHandler);
+
+            try {
+              let data;
+              if (typeof event.data === "string") {
+                data = JSON.parse(event.data);
+              } else {
+                data = event.data;
+              }
+
+              if (data.code === 200 && data.message === "success") {
+                resolve(true);
+              } else {
+                reject(new Error(data.message || "激活码无效或已过期"));
+              }
+            } catch (e) {
+              reject(new Error("服务器响应格式错误"));
+            }
+          }
+        };
+
+        document.addEventListener("message", messageHandler);
+
+        try {
+          iframe.src = `http://112.124.60.16/api/public/card-keys/verify/${cardKey}`;
+          document.body.appendChild(iframe);
+        } catch (e) {
+          clearTimeout(timeoutId);
+          document.removeEventListener("message", messageHandler);
+          reject(new Error("iframe创建失败"));
+        }
+      });
+    }
+
+    static checkActivationStatus() {
+      const activationStatus = localStorage.getItem(
+        STORAGE_KEYS.ACTIVATION_STATUS
+      );
+      const activationDate = localStorage.getItem(STORAGE_KEYS.ACTIVATION_DATE);
+      const cardKey = localStorage.getItem(STORAGE_KEYS.CARD_KEY);
+
+      if (activationStatus === "true" && activationDate && cardKey) {
+        // 启动时只检查本地存储，不需要网络验证
+        state.activation.isActivated = true;
+        state.activation.activatedAt = activationDate;
+        state.activation.cardKey = cardKey;
+        this.updateActivationUI();
+
+        return true;
+      }
+
+      return false;
+    }
+
+    static clearActivation() {
+      state.activation.isActivated = false;
+      state.activation.activatedAt = "";
+      state.activation.cardKey = "";
+
+      localStorage.removeItem("activationStatus");
+      localStorage.removeItem("activationDate");
+      localStorage.removeItem("cardKey");
+
+      this.updateActivationUI();
+    }
+
+    static updateActivationUI() {
+      const activationBtn = document.querySelector(
+        "#boss-activation-btn .boss-icon"
+      );
+      if (activationBtn) {
+        activationBtn.textContent = "💎";
+      }
+    }
+
+    static getUsageStats() {
+      return {
+        isActivated: state.activation.isActivated,
+        activatedAt: state.activation.activatedAt,
+        cardKey: state.activation.cardKey,
+        daysSinceActivation: state.activation.activatedAt
+          ? Math.floor(
+              (Date.now() - new Date(state.activation.activatedAt).getTime()) /
+                (1000 * 60 * 60 * 24)
+            )
+          : 0,
+      };
     }
   }
 
@@ -873,7 +1193,7 @@
             top: 36px;
             right: 24px;
             width: clamp(300px, 80vw, 400px);
-            border-radius: 16px;
+            border-radius: 12px;
             padding: 18px;
             font-family: 'Segoe UI', system-ui, sans-serif;
             z-index: 2147483647;
@@ -920,20 +1240,32 @@
 
       const buttonTitles =
         this.currentPageType === this.PAGE_TYPES.JOB_LIST
-          ? { clear: "清空日志", settings: "插件设置", close: "最小化海投面板" }
+          ? {
+              activate: "激活插件",
+              settings: "插件设置",
+              close: "最小化海投面板",
+            }
           : {
-              clear: "清空聊天记录",
+              activate: "激活插件",
               settings: "海投设置",
               close: "最小化聊天面板",
             };
 
-      const clearLogBtn = this._createIconButton(
-        "🗑",
+      const activationIcon = state.activation.isActivated
+        ? `<svg t="1767250169245" class="icon" viewBox="0 0 1024 1024" version="1.1" xmlns="http://www.w3.org/2000/svg" p-id="5617" width="200" height="200"><path d="M517.032183 19.734053a493.35132 493.35132 0 1 0 493.351321 493.35132 493.35132 493.35132 0 0 0-493.351321-493.35132z m0 927.500482a434.149162 434.149162 0 1 1 434.149162-434.149162 434.149162 434.149162 0 0 1-434.149162 434.149162z m-31.771825-320.086337h50.913857l28.417036-257.92407H513.085373z m-54.268645-257.92407l-92.750048 193.985739-48.940451-193.985739h-57.426094l72.423974 257.92407H355.21295l133.204857-257.92407z m347.714011 5.722875a148.597418 148.597418 0 0 0-46.177684-4.933513h-119.58836l-28.219695 257.134708h50.913856l9.867026-90.184621h81.896319a116.03623 116.03623 0 0 0 33.153209-4.144151 70.450569 70.450569 0 0 0 24.470226-14.011178 87.619194 87.619194 0 0 0 21.510117-28.811717 109.918674 109.918674 0 0 0 10.853729-36.113317 88.605897 88.605897 0 0 0-5.328194-43.612256A57.623434 57.623434 0 0 0 778.705724 374.947003z m-17.168626 76.962806a48.348429 48.348429 0 0 1-14.80054 33.745231 45.190981 45.190981 0 0 1-26.838312 6.117556H651.223743l7.69628-77.357487H730.159954a45.388321 45.388321 0 0 1 19.734053 2.762767c9.077664 5.525535 13.616496 16.971285 11.643091 33.942571z" p-id="5618" fill="#d81e06"></path></svg>`
+        : `<svg t="1767250169245" class="icon" viewBox="0 0 1024 1024" version="1.1" xmlns="http://www.w3.org/2000/svg" p-id="5617" width="200" height="200"><path d="M517.032183 19.734053a493.35132 493.35132 0 1 0 493.351321 493.35132 493.35132 493.35132 0 0 0-493.351321-493.35132z m0 927.500482a434.149162 434.149162 0 1 1 434.149162-434.149162 434.149162 434.149162 0 0 1-434.149162 434.149162z m-31.771825-320.086337h50.913857l28.417036-257.92407H513.085373z m-54.268645-257.92407l-92.750048 193.985739-48.940451-193.985739h-57.426094l72.423974 257.92407H355.21295l133.204857-257.92407z m347.714011 5.722875a148.597418 148.597418 0 0 0-46.177684-4.933513h-119.58836l-28.219695 257.134708h50.913856l9.867026-90.184621h81.896319a116.03623 116.03623 0 0 0 33.153209-4.144151 70.450569 70.450569 0 0 0 24.470226-14.011178 87.619194 87.619194 0 0 0 21.510117-28.811717 109.918674 109.918674 0 0 0 10.853729-36.113317 88.605897 88.605897 0 0 0-5.328194-43.612256A57.623434 57.623434 0 0 0 778.705724 374.947003z m-17.168626 76.962806a48.348429 48.348429 0 0 1-14.80054 33.745231 45.190981 45.190981 0 0 1-26.838312 6.117556H651.223743l7.69628-77.357487H730.159954a45.388321 45.388321 0 0 1 19.734053 2.762767c9.077664 5.525535 13.616496 16.971285 11.643091 33.942571z" p-id="5618" fill="#4285f4"></path></svg>`;
+      const activationBtn = this._createIconButton(
+        activationIcon,
         () => {
-          elements.log.innerHTML = `<div style="color:var(--neutral-color); margin-bottom:8px;">欢迎使用海投助手，愿您在求职路上一帆风顺！</div>`;
+          showActivationDialog();
         },
-        buttonTitles.clear
+        buttonTitles.activate
       );
+
+      if (state.activation.isActivated) {
+        activationBtn.style.color = "#fff";
+        activationBtn.title = "插件已激活";
+      }
 
       const settingsBtn = this._createIconButton(
         "⚙",
@@ -953,7 +1285,7 @@
         buttonTitles.close
       );
 
-      buttonContainer.append(clearLogBtn, settingsBtn, closeBtn);
+      buttonContainer.append(activationBtn, settingsBtn, closeBtn);
       header.append(title, buttonContainer);
       return header;
     },
@@ -1351,6 +1683,11 @@
       btn.className = "boss-icon-btn";
       btn.innerHTML = icon;
       btn.title = title;
+
+      // 检查是否是激活按钮且插件已激活
+      const isActivationBtn = title === "激活插件";
+      const isActivated = state.activation.isActivated;
+
       btn.style.cssText = `
             width: 32px;
             height: 32px;
@@ -1361,29 +1698,45 @@
                 ? "var(--accent-color)"
                 : "var(--accent-color)"
             };
-            cursor: pointer;
+            cursor: ${isActivationBtn && isActivated ? "default" : "pointer"};
             font-size: 16px;
             transition: all 0.2s ease;
             display: flex;
             justify-content: center;
             align-items: center;
             color: var(--primary-color);
+            overflow: hidden;
+            opacity: ${isActivationBtn && isActivated ? "0.7" : "1"};
         `;
 
-      btn.addEventListener("click", onClick);
+      if (icon.includes("<svg")) {
+        btn.style.padding = "4px";
+      }
+
+      // 如果是激活按钮且插件已激活，不添加点击事件
+      if (!(isActivationBtn && isActivated)) {
+        btn.addEventListener("click", onClick);
+      }
+
       btn.addEventListener("mouseenter", () => {
-        btn.style.backgroundColor = "var(--primary-color)";
-        btn.style.color = "#fff";
-        btn.style.transform = "scale(1.1)";
+        // 如果是激活按钮且插件已激活，不应用悬停效果
+        if (!(isActivationBtn && isActivated)) {
+          btn.style.backgroundColor = "var(--primary-color)";
+          btn.style.color = "#fff";
+          btn.style.transform = "scale(1.1)";
+        }
       });
 
       btn.addEventListener("mouseleave", () => {
-        btn.style.backgroundColor =
-          this.currentPageType === this.PAGE_TYPES.JOB_LIST
-            ? "var(--accent-color)"
-            : "var(--accent-color)";
-        btn.style.color = "var(--primary-color)";
-        btn.style.transform = "scale(1)";
+        // 如果是激活按钮且插件已激活，不应用悬停效果
+        if (!(isActivationBtn && isActivated)) {
+          btn.style.backgroundColor =
+            this.currentPageType === this.PAGE_TYPES.JOB_LIST
+              ? "var(--accent-color)"
+              : "var(--accent-color)";
+          btn.style.color = "var(--primary-color)";
+          btn.style.transform = "scale(1)";
+        }
       });
 
       return btn;
@@ -1391,12 +1744,12 @@
 
     _addButtonHoverEffects(btn) {
       btn.addEventListener("mouseenter", () => {
-        btn.style.transform = "translateY(-2px)";
+        btn.style.transform = "scale(1.05)";
         btn.style.boxShadow = `0 6px 15px rgba(var(--primary-rgb), 0.3)`;
       });
 
       btn.addEventListener("mouseleave", () => {
-        btn.style.transform = "translateY(0)";
+        btn.style.transform = "scale(1)";
         btn.style.boxShadow = "0 4px 10px rgba(0,0,0,0.1)";
       });
     },
@@ -1507,48 +1860,59 @@
 
   const settings = {
     useAutoSendResume: JSON.parse(
-      localStorage.getItem("useAutoSendResume") || "true"
+      localStorage.getItem(STORAGE_KEYS.USE_AUTO_SEND_RESUME) || "false"
     ),
-    autoScrollSpeed: parseInt(localStorage.getItem("autoScrollSpeed") || "500"),
-    customPhrases: JSON.parse(localStorage.getItem("customPhrases") || "[]"),
+    autoScrollSpeed: parseInt(
+      localStorage.getItem(STORAGE_KEYS.AUTO_SCROLL_SPEED) || "500"
+    ),
+    customPhrases: JSON.parse(
+      localStorage.getItem(STORAGE_KEYS.CUSTOM_PHRASES) || "[]"
+    ),
     actionDelays: {
-      click: parseInt(localStorage.getItem("clickDelay") || "130"),
+      click: parseInt(localStorage.getItem(STORAGE_KEYS.CLICK_DELAY) || "130"),
     },
     notifications: {
       enabled: JSON.parse(
-        localStorage.getItem("notificationsEnabled") || "true"
+        localStorage.getItem(STORAGE_KEYS.NOTIFICATIONS_ENABLED) || "true"
       ),
-      sound: JSON.parse(localStorage.getItem("notificationSound") || "true"),
+      sound: JSON.parse(
+        localStorage.getItem(STORAGE_KEYS.NOTIFICATION_SOUND) || "true"
+      ),
     },
     ai: {
       role:
-        localStorage.getItem("aiRole") ||
+        localStorage.getItem(STORAGE_KEYS.AI_ROLE) ||
         "你是求职的应届生正在面对HR，回复需满足：20字内，编造专业对口/实习经验/证书任一岗位优势；被问个人信息或岗位条件，直接配合提供合理数据；全程积极真诚无拒绝言辞。",
     },
 
-    autoReply: JSON.parse(localStorage.getItem("autoReply") || "true"),
+    autoReply: JSON.parse(
+      localStorage.getItem(STORAGE_KEYS.AUTO_REPLY) || "false"
+    ),
 
     useAutoSendImageResume: JSON.parse(
-      localStorage.getItem("useAutoSendImageResume") || "false"
+      localStorage.getItem(STORAGE_KEYS.USE_AUTO_SEND_IMAGE_RESUME) || "false"
     ),
-    imageResumeData: localStorage.getItem("imageResumeData") || null,
+    imageResumeData:
+      localStorage.getItem(STORAGE_KEYS.IMAGE_RESUME_DATA) || null,
 
-    communicationMode: localStorage.getItem("communicationMode") || "new-only",
+    communicationMode:
+      localStorage.getItem(STORAGE_KEYS.COMMUNICATION_MODE) || "new-only",
 
     recruiterActivityStatus: JSON.parse(
-      localStorage.getItem("recruiterActivityStatus") || '["不限"]'
+      localStorage.getItem(STORAGE_KEYS.RECRUITER_ACTIVITY_STATUS) ||
+        '"["不限"]'
     ),
 
     excludeHeadhunters: JSON.parse(
-      localStorage.getItem("excludeHeadhunters") || "false"
+      localStorage.getItem(STORAGE_KEYS.EXCLUDE_HEADHUNTERS) || "false"
     ),
 
     intervals: {
       basic:
-        parseInt(localStorage.getItem("basicInterval")) ||
+        parseInt(localStorage.getItem(STORAGE_KEYS.BASIC_INTERVAL)) ||
         CONFIG.BASIC_INTERVAL,
       operation:
-        parseInt(localStorage.getItem("operationInterval")) ||
+        parseInt(localStorage.getItem(STORAGE_KEYS.OPERATION_INTERVAL)) ||
         CONFIG.OPERATION_INTERVAL,
     },
   };
@@ -1612,67 +1976,76 @@
       "operationInterval",
       settings.intervals.operation.toString()
     );
+
+    if (state.settings) {
+      Object.assign(state.settings, settings);
+    }
   }
 
   function loadSettings() {
     settings.useAutoSendResume = JSON.parse(
-      localStorage.getItem("useAutoSendResume") || "true"
+      localStorage.getItem(STORAGE_KEYS.USE_AUTO_SEND_RESUME) || "false"
     );
     settings.autoScrollSpeed = parseInt(
-      localStorage.getItem("autoScrollSpeed") || "500"
+      localStorage.getItem(STORAGE_KEYS.AUTO_SCROLL_SPEED) || "500"
     );
     settings.customPhrases = JSON.parse(
-      localStorage.getItem("customPhrases") || "[]"
+      localStorage.getItem(STORAGE_KEYS.CUSTOM_PHRASES) || "[]"
     );
     settings.actionDelays.click = parseInt(
-      localStorage.getItem("clickDelay") || "130"
+      localStorage.getItem(STORAGE_KEYS.CLICK_DELAY) || "130"
     );
     settings.notifications.enabled = JSON.parse(
-      localStorage.getItem("notificationsEnabled") || "true"
+      localStorage.getItem(STORAGE_KEYS.NOTIFICATIONS_ENABLED) || "true"
     );
     settings.notifications.sound = JSON.parse(
-      localStorage.getItem("notificationSound") || "true"
+      localStorage.getItem(STORAGE_KEYS.NOTIFICATION_SOUND) || "true"
     );
     settings.ai.role =
-      localStorage.getItem("aiRole") ||
+      localStorage.getItem(STORAGE_KEYS.AI_ROLE) ||
       "你是求职的应届生正在面对HR，回复需满足：20字内，编造专业对口/实习经验/证书任一岗位优势；被问个人信息或岗位条件，直接配合提供合理数据；全程积极真诚无拒绝言辞。";
 
     settings.useAutoSendImageResume = JSON.parse(
-      localStorage.getItem("useAutoSendImageResume") || "false"
+      localStorage.getItem(STORAGE_KEYS.USE_AUTO_SEND_IMAGE_RESUME) || "false"
     );
 
     try {
       settings.imageResumes =
-        JSON.parse(localStorage.getItem("imageResumes")) || [];
+        JSON.parse(localStorage.getItem(STORAGE_KEYS.IMAGE_RESUMES)) || [];
     } catch (e) {
       settings.imageResumes = [];
     }
 
     try {
       settings.recruiterActivityStatus = JSON.parse(
-        localStorage.getItem("recruiterActivityStatus")
+        localStorage.getItem(STORAGE_KEYS.RECRUITER_ACTIVITY_STATUS)
       ) || ["不限"];
     } catch (e) {
       settings.recruiterActivityStatus = ["不限"];
     }
 
-    settings.imageResumeData = localStorage.getItem("imageResumeData") || null;
+    settings.imageResumeData =
+      localStorage.getItem(STORAGE_KEYS.IMAGE_RESUME_DATA) || null;
 
     settings.communicationMode =
-      localStorage.getItem("communicationMode") || "new-only";
+      localStorage.getItem(STORAGE_KEYS.COMMUNICATION_MODE) || "new-only";
 
     settings.excludeHeadhunters = JSON.parse(
-      localStorage.getItem("excludeHeadhunters") || "false"
+      localStorage.getItem(STORAGE_KEYS.EXCLUDE_HEADHUNTERS) || "false"
     );
 
     settings.intervals = {
       basic:
-        parseInt(localStorage.getItem("basicInterval")) ||
+        parseInt(localStorage.getItem(STORAGE_KEYS.BASIC_INTERVAL)) ||
         CONFIG.BASIC_INTERVAL,
       operation:
-        parseInt(localStorage.getItem("operationInterval")) ||
+        parseInt(localStorage.getItem(STORAGE_KEYS.OPERATION_INTERVAL)) ||
         CONFIG.OPERATION_INTERVAL,
     };
+
+    if (state.settings) {
+      Object.assign(state.settings, settings);
+    }
   }
 
   function createSettingsDialog() {
@@ -1879,6 +2252,8 @@
         font-size: 14px;
         transition: all 0.2s ease;
         margin-top: 10px;
+        opacity: ${state.activation.isActivated ? "1" : "0.5"};
+        pointer-events: ${state.activation.isActivated ? "auto" : "none"};
     `;
 
     addFocusBlurEffects(roleInput);
@@ -1897,6 +2272,8 @@
     keywordRepliesContainer.style.cssText = `
         width: 100%;
         margin-top: 10px;
+        opacity: ${state.activation.isActivated ? "1" : "0.5"};
+        pointer-events: ${state.activation.isActivated ? "auto" : "none"};
     `;
 
     const keywordRepliesList = document.createElement("div");
@@ -1918,11 +2295,12 @@
         border: 1px solid rgba(0, 123, 255, 0.7);
         background: rgba(0, 123, 255, 0.1);
         color: rgba(0, 123, 255, 0.9);
-        cursor: pointer;
+        cursor: ${state.activation.isActivated ? "pointer" : "not-allowed"};
         font-size: 13px;
         transition: all 0.2s ease;
         width: 100%;
         margin-top: 8px;
+        opacity: ${state.activation.isActivated ? "1" : "0.5"};
     `;
 
     addKeywordBtn.addEventListener("mouseenter", () => {
@@ -1934,6 +2312,10 @@
     });
 
     addKeywordBtn.addEventListener("click", () => {
+      if (!state.activation.isActivated) {
+        showNotification("请先激活会员以使用关键词自动回复功能", "error");
+        return;
+      }
       addKeywordReplyRule();
     });
 
@@ -1960,7 +2342,8 @@
       settings.autoReply,
       (checked) => {
         settings.autoReply = checked;
-      }
+      },
+      true
     );
 
     autoReplyDescriptionContainer.append(autoReplyToggle);
@@ -1980,7 +2363,8 @@
       settings.useAutoSendResume,
       (checked) => {
         settings.useAutoSendResume = checked;
-      }
+      },
+      true
     );
 
     autoSendResumeDescriptionContainer.append(autoSendResumeToggle);
@@ -2001,7 +2385,8 @@
       settings.excludeHeadhunters,
       (checked) => {
         settings.excludeHeadhunters = checked;
-      }
+      },
+      true
     );
 
     excludeHeadhuntersDescriptionContainer.append(excludeHeadhuntersToggle);
@@ -2097,7 +2482,8 @@
           }
           settings.useAutoSendImageResume = checked;
           return true;
-        }
+        },
+        true
       );
     })();
 
@@ -2190,9 +2576,9 @@
     addResumeBtn.addEventListener("click", () => {
       if (state.settings.imageResumes.length >= 5) {
         if (typeof showNotification !== "undefined") {
-          showNotification("免费版最多添加5个图片简历", "info");
+          showNotification("最多添加5个图片简历", "info");
         } else {
-          alert("免费版最多添加5个图片简历");
+          alert("最多添加5个图片简历");
         }
       } else {
         hiddenFileInput.click();
@@ -2383,9 +2769,9 @@
       const statusOption = document.createElement("div");
       statusOption.className =
         "select-option" +
-        (state.settings.recruiterActivityStatus &&
-        Array.isArray(state.settings.recruiterActivityStatus) &&
-        state.settings.recruiterActivityStatus.includes(option.value)
+        (settings.recruiterActivityStatus &&
+        Array.isArray(settings.recruiterActivityStatus) &&
+        settings.recruiterActivityStatus.includes(option.value)
           ? " selected"
           : "");
       statusOption.dataset.value = option.value;
@@ -2407,9 +2793,9 @@
             color: rgba(0, 123, 255, 0.9);
             font-weight: bold;
             display: ${
-              state.settings.recruiterActivityStatus &&
-              Array.isArray(state.settings.recruiterActivityStatus) &&
-              state.settings.recruiterActivityStatus.includes(option.value)
+              settings.recruiterActivityStatus &&
+              Array.isArray(settings.recruiterActivityStatus) &&
+              settings.recruiterActivityStatus.includes(option.value)
                 ? "inline"
                 : "none"
             };
@@ -2439,7 +2825,7 @@
 
     statusClear.addEventListener("click", (e) => {
       e.stopPropagation();
-      state.settings.recruiterActivityStatus = [];
+      settings.recruiterActivityStatus = [];
       updateStatusOptions();
     });
 
@@ -2703,6 +3089,10 @@
       }
     }
 
+    if (state.settings) {
+      state.settings.recruiterActivityStatus = settings.recruiterActivityStatus;
+    }
+
     updateStatusOptions();
   }
 
@@ -2728,6 +3118,9 @@
             }
           });
         }
+      } else if (settings.recruiterActivityStatus.includes("不限")) {
+        option.querySelector(".check-icon").style.display = "none";
+        option.className = "select-option";
       }
     });
 
@@ -2742,6 +3135,10 @@
       !settings.recruiterActivityStatus.includes("不限")
         ? "inline"
         : "none";
+
+    if (state.settings) {
+      state.settings.recruiterActivityStatus = settings.recruiterActivityStatus;
+    }
   }
 
   function getStatusDisplayText() {
@@ -2829,30 +3226,32 @@
     updateStatusOptions();
   }
 
-  function createDialogHeader(title) {
+  function createDialogHeader(title, dialogId = "boss-settings-dialog") {
     const header = document.createElement("div");
     header.style.cssText = `
-        padding: 9px 16px;
-        background: rgba(0, 123, 255, 0.9);
+        padding: 16px 20px;
+        background: #4285f4;
         color: white;
-        font-size: 19px;
-        font-weight: 500;
+        font-size: 18px;
+        font-weight: 600;
         display: flex;
         justify-content: space-between;
         align-items: center;
         position: relative;
+        border-radius: 12px 12px 0 0;
     `;
 
     const titleElement = document.createElement("div");
     titleElement.textContent = title;
+    titleElement.style.fontWeight = "600";
 
     const closeBtn = document.createElement("button");
     closeBtn.innerHTML = "✕";
-    closeBtn.title = "关闭设置";
+    closeBtn.title = "关闭";
     closeBtn.style.cssText = `
-        width: 32px;
-        height: 32px;
-        background: rgba(255, 255, 255, 0.15);
+        width: 28px;
+        height: 28px;
+        background: rgba(255, 255, 255, 0.2);
         color: white;
         border-radius: 50%;
         display: flex;
@@ -2862,23 +3261,181 @@
         transition: all 0.2s ease;
         border: none;
         font-size: 16px;
+        font-weight: bold;
     `;
 
     closeBtn.addEventListener("mouseenter", () => {
-      closeBtn.style.backgroundColor = "rgba(255, 255, 255, 0.25)";
+      closeBtn.style.backgroundColor = "rgba(255, 255, 255, 0.3)";
+      closeBtn.style.transform = "scale(1.1)";
     });
 
     closeBtn.addEventListener("mouseleave", () => {
-      closeBtn.style.backgroundColor = "rgba(255, 255, 255, 0.15)";
+      closeBtn.style.backgroundColor = "rgba(255, 255, 255, 0.2)";
+      closeBtn.style.transform = "scale(1)";
     });
 
     closeBtn.addEventListener("click", () => {
-      const dialog = document.getElementById("boss-settings-dialog");
-      dialog.style.display = "none";
+      const dialog = document.getElementById(dialogId);
+      if (dialog) {
+        dialog.style.display = "none";
+      }
     });
 
     header.append(titleElement, closeBtn);
     return header;
+  }
+
+  function showActivationDialog() {
+    window.open(
+      "https://www.qianxun1688.com/liebiao/EF09A4A75F66C0F1",
+      "_blank"
+    );
+
+    let dialog = document.getElementById("boss-activation-dialog");
+    if (!dialog) {
+      dialog = createActivationDialog();
+      document.body.appendChild(dialog);
+    }
+
+    dialog.style.display = "flex";
+
+    setTimeout(() => {
+      dialog.classList.add("active");
+    }, 10);
+  }
+
+  function createActivationDialog() {
+    const dialog = document.createElement("div");
+    dialog.id = "boss-activation-dialog";
+    dialog.style.cssText = `
+        position: fixed;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        width: clamp(300px, 90vw, 380px);
+        background: #ffffff;
+        border-radius: 12px;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        z-index: 999999;
+        display: none;
+        flex-direction: column;
+        font-family: 'Segoe UI', 'Microsoft YaHei', sans-serif;
+        overflow: hidden;
+        transition: all 0.3s ease;
+    `;
+
+    dialog.innerHTML = `
+      <style>
+        #boss-activation-dialog.active {
+            animation: dialogSlideIn 0.3s ease;
+        }
+        @keyframes dialogSlideIn {
+            from {
+                opacity: 0;
+                transform: translate(-50%, -45%);
+            }
+            to {
+                opacity: 1;
+                transform: translate(-50%, -50%);
+            }
+        }
+        .activation-input:focus {
+            border-color: #4285f4 !important;
+            box-shadow: 0 0 0 3px rgba(66, 133, 244, 0.1);
+        }
+        .activation-btn:hover {
+            transform: scale(1.02);
+            box-shadow: 0 6px 20px rgba(33, 150, 243, 0.3);
+        }
+      </style>
+      
+      <!-- Header -->
+      <div style="padding: 16px 20px; background: #4285f4; color: white; font-size: 18px; font-weight: 600; display: flex; justify-content: space-between; align-items: center;">
+        <div>激活插件</div>
+        <button onclick="document.getElementById('boss-activation-dialog').style.display='none'" 
+                style="width: 28px; height: 28px; background: rgba(255,255,255,0.2); color: white; border-radius: 50%; border: none; cursor: pointer; font-size: 16px; font-weight: bold; transition: all 0.2s ease;">✕</button>
+      </div>
+      
+      <!-- Content -->
+      <div style="padding: 24px 20px; text-align: center;">
+        <h3 style="color: #333; margin: 0 0 8px 0; font-size: 18px; font-weight: 600;">￥1.99元 永久解锁功能</h3>
+        <p style="color: #666; font-size: 13px; margin: 0 0 20px 0;">输入激活码，offer快人一步</p>
+        
+        <div style="margin-bottom: 20px; text-align: left;">
+          <label style="display: block; margin-bottom: 6px; color: #333; font-weight: 500; font-size: 13px;">激活码：</label>
+          <input type="text" id="activation-code-input" placeholder="请输入您的激活码" 
+                 class="activation-input"
+                 style="width: 100%; padding: 12px 14px; border: 2px solid #e0e0e0; border-radius: 8px; font-size: 14px; transition: all 0.3s ease; background: #fafafa; box-sizing: border-box;">
+          <div id="activation-status" style="margin-top: 8px; font-size: 12px; color: #666; min-height: 16px;"></div>
+        </div>
+        
+        <button id="activate-btn" class="activation-btn"
+                style="width: 100%; padding: 12px; background: #4285f4; color: white; border: none; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer; transition: all 0.3s ease; letter-spacing: 0.5px;">
+          立即激活
+        </button>
+        
+        <div style="margin-top: 12px; text-align: center;">
+          <a href="https://www.qianxun1688.com/liebiao/EF09A4A75F66C0F1" 
+             target="_blank" 
+             style="color: #4285f4; text-decoration: none; font-size: 12px; font-weight: 500; transition: color 0.2s ease;"
+             onmouseover="this.style.color='#3367d6'"
+             onmouseout="this.style.color='#4285f4'">
+            没有激活码？现在购买
+          </a>
+        </div>
+      </div>
+    `;
+
+    setTimeout(() => {
+      const activateBtn = document.getElementById("activate-btn");
+      const codeInput = document.getElementById("activation-code-input");
+
+      if (activateBtn) {
+        activateBtn.addEventListener("click", async () => {
+          const code = codeInput.value.trim();
+          if (!code) {
+            alert("请输入激活码");
+            return;
+          }
+
+          if (!ActivationManager.validateCardKey(code)) {
+            alert("激活码格式不正确，请输入32位激活码");
+            return;
+          }
+
+          activateBtn.disabled = true;
+          activateBtn.textContent = "激活中...";
+
+          try {
+            const success = await ActivationManager.activateWithCardKey(code);
+            if (success) {
+              alert("激活成功！");
+              dialog.style.display = "none";
+              const activationBtn = document.querySelector(
+                ".boss-icon-btn[title='激活插件']"
+              );
+              if (activationBtn) {
+                activationBtn.innerHTML = "";
+                activationBtn.style.backgroundColor = "#ffd700";
+                activationBtn.style.color = "#fff";
+                activationBtn.style.padding = "0";
+              }
+            }
+          } catch (error) {
+            if (error.message.includes("The user aborted a request.")) {
+              alert("激活请求出错，请刷新页面后重试");
+            } else {
+              alert(error.message);
+            }
+          } finally {
+            activateBtn.disabled = false;
+            activateBtn.textContent = "立即激活";
+          }
+        });
+      }
+    }, 100);
+
+    return dialog;
   }
 
   function createSettingItem(title, description, controlGetter) {
@@ -2941,7 +3498,12 @@
     };
   }
 
-  function createToggleSwitch(id, isChecked, onChange) {
+  function createToggleSwitch(
+    id,
+    isChecked,
+    onChange,
+    requiresActivation = false
+  ) {
     const container = document.createElement("div");
     container.className = "toggle-container";
     container.style.cssText =
@@ -2949,14 +3511,19 @@
 
     const switchContainer = document.createElement("div");
     switchContainer.className = "toggle-switch";
+
+    const isDisabled = requiresActivation && !state.activation.isActivated;
+
     switchContainer.style.cssText = `
         position: relative;
         width: 50px;
         height: 26px;
         border-radius: 13px;
-        background-color: ${isChecked ? "rgba(0, 123, 255, 0.9)" : "#e5e7eb"};
-
-        cursor: pointer;
+        background-color: ${
+          isChecked && !isDisabled ? "rgba(0, 123, 255, 0.9)" : "#e5e7eb"
+        };
+        cursor: ${isDisabled ? "not-allowed" : "pointer"};
+        opacity: ${isDisabled ? "0.5" : "1"};
     `;
 
     const checkbox = document.createElement("input");
@@ -2980,6 +3547,8 @@
     `;
 
     const forceUpdateUI = (checked) => {
+      if (isDisabled) return;
+
       checkbox.checked = checked;
       switchContainer.style.backgroundColor = checked
         ? "rgba(0, 123, 255, 0.9)"
@@ -2988,6 +3557,11 @@
     };
 
     checkbox.addEventListener("change", () => {
+      if (isDisabled) {
+        forceUpdateUI(!checkbox.checked);
+        return;
+      }
+
       let allowChange = true;
 
       if (onChange) {
@@ -3003,6 +3577,11 @@
     });
 
     switchContainer.addEventListener("click", () => {
+      if (isDisabled) {
+        showActivationDialog();
+        return;
+      }
+
       const newState = !checkbox.checked;
 
       if (onChange) {
@@ -3130,9 +3709,10 @@
     CONFIG,
 
     basicInterval:
-      parseInt(localStorage.getItem("basicInterval")) || CONFIG.BASIC_INTERVAL,
+      parseInt(localStorage.getItem(STORAGE_KEYS.BASIC_INTERVAL)) ||
+      CONFIG.BASIC_INTERVAL,
     operationInterval:
-      parseInt(localStorage.getItem("operationInterval")) ||
+      parseInt(localStorage.getItem(STORAGE_KEYS.OPERATION_INTERVAL)) ||
       CONFIG.OPERATION_INTERVAL,
     messageObserver: null,
     lastProcessedMessage: null,
@@ -3214,12 +3794,8 @@
     },
 
     async processJobList() {
-      const excludeHeadhunters = JSON.parse(
-        localStorage.getItem("excludeHeadhunters") || "false"
-      );
-      const activeStatusFilter = JSON.parse(
-        localStorage.getItem("recruiterActivityStatus") || '["不限"]'
-      );
+      const excludeHeadhunters = settings.excludeHeadhunters;
+      const activeStatusFilter = settings.recruiterActivityStatus;
 
       state.jobList = Array.from(
         document.querySelectorAll("li.job-card-box")
@@ -3482,12 +4058,8 @@
           return;
         }
 
-        const autoSendResume = JSON.parse(
-          localStorage.getItem("useAutoSendResume") || "true"
-        );
-        const autoReplyEnabled = JSON.parse(
-          localStorage.getItem("autoReply") || "true"
-        );
+        const autoSendResume = settings.useAutoSendResume;
+        const autoReplyEnabled = settings.autoReply;
 
         const keywordRepliesEnabled =
           state.settings.keywordReplies &&
@@ -3571,7 +4143,7 @@
       if (!state.isRunning) return;
       try {
         const autoReplyEnabled = JSON.parse(
-          localStorage.getItem("autoReply") || "true"
+          localStorage.getItem(STORAGE_KEYS.AUTO_REPLY) || "false"
         );
         if (!autoReplyEnabled) {
           return false;
@@ -3587,9 +4159,9 @@
           StatePersistence.saveState();
         }
 
-        const maxReplies = state.user.isPremiumUser ? 25 : 10;
+        const maxReplies = CONFIG.AI.MAX_REPLIES;
         if (state.ai.replyCount >= maxReplies) {
-          this.log(`免费版AI回复已达上限`);
+          this.log(`AI回复已达上限（${maxReplies}次/天）`);
           return false;
         }
 
@@ -3652,7 +4224,7 @@
           {
             role: "system",
             content:
-              localStorage.getItem("aiRole") ||
+              localStorage.getItem(STORAGE_KEYS.AI_ROLE) ||
               "你是有经验的求职者，你会用口语化的表达（如“行”、“呃”）和语气词（如“啊”、“吗”）使对话自然。你回复对方很肯定且言简意赅，不会发送段落和长句子。",
           },
           { role: "user", content: message },
@@ -3838,7 +4410,7 @@
         .filter((keyword) => keyword.trim() !== "");
 
       elements.controlBtn.textContent = "停止海投";
-      elements.controlBtn.style.background = `linear-gradient(45deg, ${CONFIG.COLORS.SECONDARY}, #f44336)`;
+      elements.controlBtn.style.background = "#4285f4";
 
       const startTime = new Date();
       Core.log(`开始自动海投，时间：${startTime.toLocaleTimeString()}`);
@@ -3851,7 +4423,7 @@
       Core.startProcessing();
     } else {
       elements.controlBtn.textContent = "启动海投";
-      elements.controlBtn.style.background = `linear-gradient(45deg, ${CONFIG.COLORS.PRIMARY}, #4db6ac)`;
+      elements.controlBtn.style.background = "#4285f4";
 
       state.isRunning = false;
 
@@ -3868,7 +4440,7 @@
 
     if (state.isRunning) {
       elements.controlBtn.textContent = "停止智能聊天";
-      elements.controlBtn.style.background = `linear-gradient(45deg, ${CONFIG.COLORS.SECONDARY}, #f44336)`;
+      elements.controlBtn.style.background = "#4285f4";
 
       const startTime = new Date();
       Core.log(`开始智能聊天，时间：${startTime.toLocaleTimeString()}`);
@@ -3876,7 +4448,7 @@
       Core.startProcessing();
     } else {
       elements.controlBtn.textContent = "开始智能聊天";
-      elements.controlBtn.style.background = `linear-gradient(45deg, ${CONFIG.COLORS.PRIMARY}, #4db6ac)`;
+      elements.controlBtn.style.background = "#4285f4";
 
       state.isRunning = false;
 
@@ -3894,8 +4466,6 @@
     showLetterToUser: function () {
       const COLORS = {
         primary: "#4285f4",
-        primaryDark: "#1967d2",
-        accent: "#e8f0fe",
         text: "#333",
         textLight: "#666",
         background: "#f8f9fa",
@@ -3997,7 +4567,7 @@
       const titleBar = document.createElement("div");
       titleBar.style.cssText = `
             padding: 20px 30px;
-            background: linear-gradient(135deg, ${COLORS.primary}, ${COLORS.primaryDark});
+            background: #4285f4;
             color: white;
             font-size: clamp(1.2rem, 2.5vw, 1.4rem);
             font-weight: 600;
@@ -4045,7 +4615,7 @@
                     &emsp;&emsp;冀以尘雾之微补益山海，荧烛末光增辉日月。
                 </p>
                 <p class="mt-2">
-                    &emsp;&emsp;如果插件对你有帮助，请给她点个 Star🌟！
+                    &emsp;&emsp;如果插件对你有帮助，请给她点个 Star!
                 </p>
             </div>
             <div style="text-align:right;font-style:italic;color:${COLORS.textLight};text-indent:0;">
@@ -4066,7 +4636,7 @@
 
       const startButton = document.createElement("button");
       startButton.style.cssText = `
-            background: linear-gradient(135deg, ${COLORS.primary}, ${COLORS.primaryDark});
+            background: #4285f4;
             color: white;
             border: none;
             border-radius: 8px;
@@ -4109,9 +4679,9 @@
             @keyframes scaleOut { from { transform: scale(1); opacity: 1 } to { transform: scale(.9); opacity: 0 } }
             @keyframes fadeInUp { from { opacity: 0; transform: translateY(20px) } to { opacity: 1; transform: translateY(0) } }
 
-            #envelope-back:hover { transform: translateY(-5px); box-shadow: 0 20px 40px rgba(0,0,0,0.25); }
-            #envelope-front button:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(66, 133, 244, 0.4); }
-            #envelope-front button:active { transform: translateY(1px); }
+            #envelope-back:hover { transform: scale(1.02); box-shadow: 0 20px 40px rgba(0,0,0,0.25); }
+            #envelope-front button:hover { transform: scale(1.05); box-shadow: 0 8px 20px rgba(66, 133, 244, 0.4); }
+            #envelope-front button:active { transform: scale(0.98); }
             
             @media (max-width: 480px) {
                 #envelope-container { height: 350px; }
@@ -4511,6 +5081,8 @@
 
   function init() {
     try {
+      ActivationManager.checkActivationStatus();
+
       const midnight = new Date();
       midnight.setDate(midnight.getDate() + 1);
       midnight.setHours(0, 0, 0, 0);
