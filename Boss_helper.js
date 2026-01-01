@@ -54,7 +54,8 @@
       },
     },
     AI: {
-      MAX_REPLIES: 30,
+      MAX_REPLIES_FREE: 5,
+      MAX_REPLIES_PREMIUM: 10,
       DEFAULT_ROLE:
         "你是求职的应届生正在面对HR，回复需满足：20字内，编造专业对口/实习经验/证书任一岗位优势；被问个人信息或岗位条件，直接配合提供合理数据；全程积极真诚无拒绝言辞。",
     },
@@ -85,39 +86,6 @@
     },
   };
 
-  // 统一的存储键名常量
-  const STORAGE_KEYS = {
-    THEME: "theme",
-    SHOW_WELCOME_MESSAGE: "showWelcomeMessage",
-    BASIC_INTERVAL: "basicInterval",
-    OPERATION_INTERVAL: "operationInterval",
-    USE_AUTO_SEND_RESUME: "useAutoSendResume",
-    AUTO_SCROLL_SPEED: "autoScrollSpeed",
-    CUSTOM_PHRASES: "customPhrases",
-    CLICK_DELAY: "clickDelay",
-    NOTIFICATIONS_ENABLED: "notificationsEnabled",
-    NOTIFICATION_SOUND: "notificationSound",
-    AI_ROLE: "aiRole",
-    AUTO_REPLY: "autoReply",
-    USE_AUTO_SEND_IMAGE_RESUME: "useAutoSendImageResume",
-    IMAGE_RESUME_DATA: "imageResumeData",
-    COMMUNICATION_MODE: "communicationMode",
-    RECRUITER_ACTIVITY_STATUS: "recruiterActivityStatus",
-    EXCLUDE_HEADHUNTERS: "excludeHeadhunters",
-    IMAGE_RESUMES: "imageResumes",
-    KEYWORD_REPLIES: "keywordReplies",
-    IS_PREMIUM_USER: "isPremiumUser",
-    AI_REPLY_COUNT: "aiReplyCount",
-    LAST_AI_DATE: "lastAiDate",
-    USE_AI_REPLY: "useAiReply",
-    ACTIVATION_STATUS: "activationStatus",
-    ACTIVATION_CODE: "activationCode",
-    CARD_KEY: "cardKey",
-    ACTIVATION_DATE: "activationDate",
-    DAILY_COMMUNICATION_COUNT: "dailyCommunicationCount",
-    LAST_COMMUNICATION_DATE: "lastCommunicationDate",
-  };
-
   const state = {
     isRunning: false,
     currentIndex: 0,
@@ -129,41 +97,30 @@
 
     ui: {
       isMinimized: false,
-      theme: localStorage.getItem(STORAGE_KEYS.THEME) || "light",
+      theme: localStorage.getItem("theme") || "light",
       showWelcomeMessage: JSON.parse(
-        localStorage.getItem(STORAGE_KEYS.SHOW_WELCOME_MESSAGE) || "true"
+        localStorage.getItem("showWelcomeMessage") || "true"
       ),
     },
 
     hrInteractions: {
       processedHRs: new Set(
-        JSON.parse(
-          localStorage.getItem(CONFIG.STORAGE_KEYS.PROCESSED_HRS) || "[]"
-        )
+        JSON.parse(localStorage.getItem("processedHRs") || "[]")
       ),
       sentGreetingsHRs: new Set(
-        JSON.parse(
-          localStorage.getItem(CONFIG.STORAGE_KEYS.SENT_GREETINGS_HRS) || "[]"
-        )
+        JSON.parse(localStorage.getItem("sentGreetingsHRs") || "[]")
       ),
       sentResumeHRs: new Set(
-        JSON.parse(
-          localStorage.getItem(CONFIG.STORAGE_KEYS.SENT_RESUME_HRS) || "[]"
-        )
+        JSON.parse(localStorage.getItem("sentResumeHRs") || "[]")
       ),
       sentImageResumeHRs: new Set(
-        JSON.parse(
-          localStorage.getItem(CONFIG.STORAGE_KEYS.SENT_IMAGE_RESUME_HRS) ||
-            "[]"
-        )
+        JSON.parse(localStorage.getItem("sentImageResumeHRs") || "[]")
       ),
     },
 
     ai: {
-      replyCount: JSON.parse(
-        localStorage.getItem(STORAGE_KEYS.AI_REPLY_COUNT) || "0"
-      ),
-      lastAiDate: localStorage.getItem(STORAGE_KEYS.LAST_AI_DATE) || "",
+      replyCount: JSON.parse(localStorage.getItem("aiReplyCount") || "0"),
+      lastAiDate: localStorage.getItem("lastAiDate") || "",
       useAiReply: true,
     },
 
@@ -172,84 +129,70 @@
     },
 
     user: {
-      isPremiumUser:
-        localStorage.getItem(STORAGE_KEYS.IS_PREMIUM_USER) === "true",
+      isPremiumUser: localStorage.getItem("isPremiumUser") === "true",
     },
 
     settings: {
       useAutoSendResume: JSON.parse(
-        localStorage.getItem(STORAGE_KEYS.USE_AUTO_SEND_RESUME) || "false"
+        localStorage.getItem("useAutoSendResume") || "false"
       ),
       autoScrollSpeed: parseInt(
-        localStorage.getItem(STORAGE_KEYS.AUTO_SCROLL_SPEED) || "500"
+        localStorage.getItem("autoScrollSpeed") || "500"
       ),
-      customPhrases: JSON.parse(
-        localStorage.getItem(STORAGE_KEYS.CUSTOM_PHRASES) || "[]"
-      ),
+      customPhrases: JSON.parse(localStorage.getItem("customPhrases") || "[]"),
       actionDelays: {
-        click: parseInt(
-          localStorage.getItem(STORAGE_KEYS.CLICK_DELAY) || "130"
-        ),
+        click: parseInt(localStorage.getItem("clickDelay") || "130"),
       },
       notifications: {
         enabled: JSON.parse(
-          localStorage.getItem(STORAGE_KEYS.NOTIFICATIONS_ENABLED) || "true"
+          localStorage.getItem("notificationsEnabled") || "true"
         ),
-        sound: JSON.parse(
-          localStorage.getItem(STORAGE_KEYS.NOTIFICATION_SOUND) || "true"
-        ),
+        sound: JSON.parse(localStorage.getItem("notificationSound") || "true"),
       },
       ai: {
         role:
-          localStorage.getItem(STORAGE_KEYS.AI_ROLE) ||
+          localStorage.getItem("aiRole") ||
           "你是求职的应届生正在面对HR，回复需满足：20字内，编造专业对口/实习经验/证书任一岗位优势；被问个人信息或岗位条件，直接配合提供合理数据；全程积极真诚无拒绝言辞。",
       },
-      autoReply: JSON.parse(
-        localStorage.getItem(STORAGE_KEYS.AUTO_REPLY) || "false"
-      ),
+      autoReply: JSON.parse(localStorage.getItem("autoReply") || "false"),
       useAutoSendImageResume: JSON.parse(
-        localStorage.getItem(STORAGE_KEYS.USE_AUTO_SEND_IMAGE_RESUME) || "false"
+        localStorage.getItem("useAutoSendImageResume") || "false"
       ),
-      imageResumeData:
-        localStorage.getItem(STORAGE_KEYS.IMAGE_RESUME_DATA) || null,
+      imageResumeData: localStorage.getItem("imageResumeData") || null,
       communicationMode:
-        localStorage.getItem(STORAGE_KEYS.COMMUNICATION_MODE) || "new-only",
+        localStorage.getItem("communicationMode") || "new-only",
       recruiterActivityStatus: JSON.parse(
-        localStorage.getItem(STORAGE_KEYS.RECRUITER_ACTIVITY_STATUS) ||
-          '["不限"]'
+        localStorage.getItem("recruiterActivityStatus") || '["不限"]'
       ),
       excludeHeadhunters: JSON.parse(
-        localStorage.getItem(STORAGE_KEYS.EXCLUDE_HEADHUNTERS) || "false"
+        localStorage.getItem("excludeHeadhunters") || "false"
       ),
-      imageResumes: JSON.parse(
-        localStorage.getItem(STORAGE_KEYS.IMAGE_RESUMES) || "[]"
-      ),
+      imageResumes: JSON.parse(localStorage.getItem("imageResumes") || "[]"),
       keywordReplies: JSON.parse(
-        localStorage.getItem(STORAGE_KEYS.KEYWORD_REPLIES) || "[]"
+        localStorage.getItem("keywordReplies") || "[]"
       ),
       intervals: {
         basic: parseInt(
-          localStorage.getItem(STORAGE_KEYS.BASIC_INTERVAL) ||
+          localStorage.getItem("basicInterval") ||
             CONFIG.BASIC_INTERVAL.toString()
         ),
         operation: parseInt(
-          localStorage.getItem(STORAGE_KEYS.OPERATION_INTERVAL) ||
+          localStorage.getItem("operationInterval") ||
             CONFIG.OPERATION_INTERVAL.toString()
         ),
       },
     },
 
     activation: {
-      isActivated:
-        localStorage.getItem(STORAGE_KEYS.ACTIVATION_STATUS) === "true",
-      activationCode: localStorage.getItem(STORAGE_KEYS.ACTIVATION_CODE) || "",
-      cardKey: localStorage.getItem(STORAGE_KEYS.CARD_KEY) || "",
-      activatedAt: localStorage.getItem(STORAGE_KEYS.ACTIVATION_DATE) || "",
+      isActivated: localStorage.getItem("activationStatus") === "true",
+      activationCode: localStorage.getItem("activationCode") || "",
+      cardKey: localStorage.getItem("cardKey") || "",
+      activatedAt: localStorage.getItem("activationDate") || "",
       dailyCommunicationCount: JSON.parse(
-        localStorage.getItem(STORAGE_KEYS.DAILY_COMMUNICATION_COUNT) || "0"
+        localStorage.getItem("dailyCommunicationCount") || "0"
       ),
       lastCommunicationDate:
-        localStorage.getItem(STORAGE_KEYS.LAST_COMMUNICATION_DATE) || "",
+        localStorage.getItem("lastCommunicationDate") || "",
     },
   };
 
@@ -589,18 +532,29 @@
     }
 
     static checkActivationStatus() {
-      const activationStatus = localStorage.getItem(
-        STORAGE_KEYS.ACTIVATION_STATUS
-      );
-      const activationDate = localStorage.getItem(STORAGE_KEYS.ACTIVATION_DATE);
-      const cardKey = localStorage.getItem(STORAGE_KEYS.CARD_KEY);
+      const activationStatus = localStorage.getItem("activationStatus");
+      const activationDate = localStorage.getItem("activationDate");
+      const cardKey = localStorage.getItem("cardKey");
 
       if (activationStatus === "true" && activationDate && cardKey) {
-        // 启动时只检查本地存储，不需要网络验证
+        // 启动时只检查本地存储，不进行网络验证
         state.activation.isActivated = true;
         state.activation.activatedAt = activationDate;
         state.activation.cardKey = cardKey;
         this.updateActivationUI();
+
+        // 异步进行网络验证（不影响启动）
+        this.verifyCardKey(cardKey)
+          .then((isValid) => {
+            if (!isValid) {
+              this.clearActivation();
+              Core.log("激活码已失效，请重新激活");
+            }
+          })
+          .catch((error) => {
+            // 网络验证失败不影响当前激活状态，仅记录日志
+            Core.log(`激活码网络验证失败: ${error.message}`);
+          });
 
         return true;
       }
@@ -1860,59 +1814,48 @@
 
   const settings = {
     useAutoSendResume: JSON.parse(
-      localStorage.getItem(STORAGE_KEYS.USE_AUTO_SEND_RESUME) || "false"
+      localStorage.getItem("useAutoSendResume") || "false"
     ),
-    autoScrollSpeed: parseInt(
-      localStorage.getItem(STORAGE_KEYS.AUTO_SCROLL_SPEED) || "500"
-    ),
-    customPhrases: JSON.parse(
-      localStorage.getItem(STORAGE_KEYS.CUSTOM_PHRASES) || "[]"
-    ),
+    autoScrollSpeed: parseInt(localStorage.getItem("autoScrollSpeed") || "500"),
+    customPhrases: JSON.parse(localStorage.getItem("customPhrases") || "[]"),
     actionDelays: {
-      click: parseInt(localStorage.getItem(STORAGE_KEYS.CLICK_DELAY) || "130"),
+      click: parseInt(localStorage.getItem("clickDelay") || "130"),
     },
     notifications: {
       enabled: JSON.parse(
-        localStorage.getItem(STORAGE_KEYS.NOTIFICATIONS_ENABLED) || "true"
+        localStorage.getItem("notificationsEnabled") || "true"
       ),
-      sound: JSON.parse(
-        localStorage.getItem(STORAGE_KEYS.NOTIFICATION_SOUND) || "true"
-      ),
+      sound: JSON.parse(localStorage.getItem("notificationSound") || "true"),
     },
     ai: {
       role:
-        localStorage.getItem(STORAGE_KEYS.AI_ROLE) ||
+        localStorage.getItem("aiRole") ||
         "你是求职的应届生正在面对HR，回复需满足：20字内，编造专业对口/实习经验/证书任一岗位优势；被问个人信息或岗位条件，直接配合提供合理数据；全程积极真诚无拒绝言辞。",
     },
 
-    autoReply: JSON.parse(
-      localStorage.getItem(STORAGE_KEYS.AUTO_REPLY) || "false"
-    ),
+    autoReply: JSON.parse(localStorage.getItem("autoReply") || "false"),
 
     useAutoSendImageResume: JSON.parse(
-      localStorage.getItem(STORAGE_KEYS.USE_AUTO_SEND_IMAGE_RESUME) || "false"
+      localStorage.getItem("useAutoSendImageResume") || "false"
     ),
-    imageResumeData:
-      localStorage.getItem(STORAGE_KEYS.IMAGE_RESUME_DATA) || null,
+    imageResumeData: localStorage.getItem("imageResumeData") || null,
 
-    communicationMode:
-      localStorage.getItem(STORAGE_KEYS.COMMUNICATION_MODE) || "new-only",
+    communicationMode: localStorage.getItem("communicationMode") || "new-only",
 
     recruiterActivityStatus: JSON.parse(
-      localStorage.getItem(STORAGE_KEYS.RECRUITER_ACTIVITY_STATUS) ||
-        '"["不限"]'
+      localStorage.getItem("recruiterActivityStatus") || '["不限"]'
     ),
 
     excludeHeadhunters: JSON.parse(
-      localStorage.getItem(STORAGE_KEYS.EXCLUDE_HEADHUNTERS) || "false"
+      localStorage.getItem("excludeHeadhunters") || "false"
     ),
 
     intervals: {
       basic:
-        parseInt(localStorage.getItem(STORAGE_KEYS.BASIC_INTERVAL)) ||
+        parseInt(localStorage.getItem("basicInterval")) ||
         CONFIG.BASIC_INTERVAL,
       operation:
-        parseInt(localStorage.getItem(STORAGE_KEYS.OPERATION_INTERVAL)) ||
+        parseInt(localStorage.getItem("operationInterval")) ||
         CONFIG.OPERATION_INTERVAL,
     },
   };
@@ -1984,62 +1927,61 @@
 
   function loadSettings() {
     settings.useAutoSendResume = JSON.parse(
-      localStorage.getItem(STORAGE_KEYS.USE_AUTO_SEND_RESUME) || "false"
+      localStorage.getItem("useAutoSendResume") || "false"
     );
     settings.autoScrollSpeed = parseInt(
-      localStorage.getItem(STORAGE_KEYS.AUTO_SCROLL_SPEED) || "500"
+      localStorage.getItem("autoScrollSpeed") || "500"
     );
     settings.customPhrases = JSON.parse(
-      localStorage.getItem(STORAGE_KEYS.CUSTOM_PHRASES) || "[]"
+      localStorage.getItem("customPhrases") || "[]"
     );
     settings.actionDelays.click = parseInt(
-      localStorage.getItem(STORAGE_KEYS.CLICK_DELAY) || "130"
+      localStorage.getItem("clickDelay") || "130"
     );
     settings.notifications.enabled = JSON.parse(
-      localStorage.getItem(STORAGE_KEYS.NOTIFICATIONS_ENABLED) || "true"
+      localStorage.getItem("notificationsEnabled") || "true"
     );
     settings.notifications.sound = JSON.parse(
-      localStorage.getItem(STORAGE_KEYS.NOTIFICATION_SOUND) || "true"
+      localStorage.getItem("notificationSound") || "true"
     );
     settings.ai.role =
-      localStorage.getItem(STORAGE_KEYS.AI_ROLE) ||
+      localStorage.getItem("aiRole") ||
       "你是求职的应届生正在面对HR，回复需满足：20字内，编造专业对口/实习经验/证书任一岗位优势；被问个人信息或岗位条件，直接配合提供合理数据；全程积极真诚无拒绝言辞。";
 
     settings.useAutoSendImageResume = JSON.parse(
-      localStorage.getItem(STORAGE_KEYS.USE_AUTO_SEND_IMAGE_RESUME) || "false"
+      localStorage.getItem("useAutoSendImageResume") || "false"
     );
 
     try {
       settings.imageResumes =
-        JSON.parse(localStorage.getItem(STORAGE_KEYS.IMAGE_RESUMES)) || [];
+        JSON.parse(localStorage.getItem("imageResumes")) || [];
     } catch (e) {
       settings.imageResumes = [];
     }
 
     try {
       settings.recruiterActivityStatus = JSON.parse(
-        localStorage.getItem(STORAGE_KEYS.RECRUITER_ACTIVITY_STATUS)
+        localStorage.getItem("recruiterActivityStatus")
       ) || ["不限"];
     } catch (e) {
       settings.recruiterActivityStatus = ["不限"];
     }
 
-    settings.imageResumeData =
-      localStorage.getItem(STORAGE_KEYS.IMAGE_RESUME_DATA) || null;
+    settings.imageResumeData = localStorage.getItem("imageResumeData") || null;
 
     settings.communicationMode =
-      localStorage.getItem(STORAGE_KEYS.COMMUNICATION_MODE) || "new-only";
+      localStorage.getItem("communicationMode") || "new-only";
 
     settings.excludeHeadhunters = JSON.parse(
-      localStorage.getItem(STORAGE_KEYS.EXCLUDE_HEADHUNTERS) || "false"
+      localStorage.getItem("excludeHeadhunters") || "false"
     );
 
     settings.intervals = {
       basic:
-        parseInt(localStorage.getItem(STORAGE_KEYS.BASIC_INTERVAL)) ||
+        parseInt(localStorage.getItem("basicInterval")) ||
         CONFIG.BASIC_INTERVAL,
       operation:
-        parseInt(localStorage.getItem(STORAGE_KEYS.OPERATION_INTERVAL)) ||
+        parseInt(localStorage.getItem("operationInterval")) ||
         CONFIG.OPERATION_INTERVAL,
     };
 
@@ -2576,9 +2518,9 @@
     addResumeBtn.addEventListener("click", () => {
       if (state.settings.imageResumes.length >= 5) {
         if (typeof showNotification !== "undefined") {
-          showNotification("最多添加5个图片简历", "info");
+          showNotification("免费版最多添加5个图片简历", "info");
         } else {
-          alert("最多添加5个图片简历");
+          alert("免费版最多添加5个图片简历");
         }
       } else {
         hiddenFileInput.click();
@@ -3709,10 +3651,9 @@
     CONFIG,
 
     basicInterval:
-      parseInt(localStorage.getItem(STORAGE_KEYS.BASIC_INTERVAL)) ||
-      CONFIG.BASIC_INTERVAL,
+      parseInt(localStorage.getItem("basicInterval")) || CONFIG.BASIC_INTERVAL,
     operationInterval:
-      parseInt(localStorage.getItem(STORAGE_KEYS.OPERATION_INTERVAL)) ||
+      parseInt(localStorage.getItem("operationInterval")) ||
       CONFIG.OPERATION_INTERVAL,
     messageObserver: null,
     lastProcessedMessage: null,
@@ -4143,7 +4084,7 @@
       if (!state.isRunning) return;
       try {
         const autoReplyEnabled = JSON.parse(
-          localStorage.getItem(STORAGE_KEYS.AUTO_REPLY) || "false"
+          localStorage.getItem("autoReply") || "false"
         );
         if (!autoReplyEnabled) {
           return false;
@@ -4159,9 +4100,9 @@
           StatePersistence.saveState();
         }
 
-        const maxReplies = CONFIG.AI.MAX_REPLIES;
+        const maxReplies = state.user.isPremiumUser ? 25 : 10;
         if (state.ai.replyCount >= maxReplies) {
-          this.log(`AI回复已达上限（${maxReplies}次/天）`);
+          this.log(`免费版AI回复已达上限`);
           return false;
         }
 
@@ -4224,7 +4165,7 @@
           {
             role: "system",
             content:
-              localStorage.getItem(STORAGE_KEYS.AI_ROLE) ||
+              localStorage.getItem("aiRole") ||
               "你是有经验的求职者，你会用口语化的表达（如“行”、“呃”）和语气词（如“啊”、“吗”）使对话自然。你回复对方很肯定且言简意赅，不会发送段落和长句子。",
           },
           { role: "user", content: message },
