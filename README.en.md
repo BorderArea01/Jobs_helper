@@ -2,21 +2,21 @@
 
 # BOSS 海投助手 (BOSS Helper)
 
-[![AGPL-3.0 License](https://img.shields.io/badge/License-AGPL_v3-blue.svg?style=for-the-badge&logo=gnu)](https://www.gnu.org/licenses/agpl-3.0) [![GitHub Stars](https://img.shields.io/github/stars/YangShengzhou03/Jobs_helper?style=for-the-badge&logo=github)](https://github.com/YangShengzhou03/Jobs_helper) [![GitHub Forks](https://img.shields.io/github/forks/YangShengzhou03/Jobs_helper?style=for-the-badge&logo=github)](https://github.com/YangShengzhou03/Jobs_helper) [![GitHub Issues](https://img.shields.io/github/issues/YangShengzhou03/Jobs_helper?style=for-the-badge&logo=github)](https://github.com/YangShengzhou03/Jobs_helper/issues) [![GitHub Pull Requests](https://img.shields.io/badge/GitHub-Pull_Requests-blue?style=for-the-badge&logo=github)](https://github.com/YangShengzhou03/Jobs_helper/pulls) [![Last Commit](https://img.shields.io/github/last-commit/YangShengzhou03/Jobs_helper?style=for-the-badge&logo=git)](https://github.com/YangShengzhou03/Jobs_helper)
-
-[![JavaScript](https://img.shields.io/badge/JavaScript-ES6+-yellow?style=flat-square&logo=javascript)](https://developer.mozilla.org/en-US/docs/Web/JavaScript) [![Tampermonkey](https://img.shields.io/badge/Tampermonkey-8.15+-green?style=flat-square&logo=tampermonkey)](https://www.tampermonkey.net/) [![Chrome](https://img.shields.io/badge/Chrome-88+-blue?style=flat-square&logo=google-chrome)](https://www.google.com/chrome/) [![Firefox](https://img.shields.io/badge/Firefox-85+-orange?style=flat-square&logo=firefox-browser)](https://www.mozilla.org/firefox/)
-
----
-
-**If this project helps you, please give it a Star to show your support!**
-
-[Star History Chart](https://api.star-history.com/svg?repos=YangShengzhou03/Jobs_helper&type=Date)
+[![AGPL-3.0 License](https://img.shields.io/badge/License-AGPL_v3-blue.svg?style=for-the-badge&logo=gnu)](https://www.gnu.org/licenses/agpl-3.0) [![GitHub Stars](https://img.shields.io/github/stars/YangShengzhou03/Jobs_helper?style=for-the-badge&logo=github)](https://github.com/YangShengzhou03/Jobs_helper) [![GitHub Forks](https://img.shields.io/github/forks/YangShengzhou03/Jobs_helper?style=for-the-badge&logo=github)](https://github.com/YangShengzhou03/Jobs_helper) [![GitHub Issues](https://img.shields.io/github/issues/YangShengzhou03/Jobs_helper?style=for-the-badge&logo=github)](https://github.com/YangShengzhou03/Jobs_helper/issues) [![GitHub Pull Requests](https://img.shields.io/github/issues-pr/YangShengzhou03/Jobs_helper?style=for-the-badge&logo=github)](https://github.com/YangShengzhou03/Jobs_helper/pulls) [![Last Commit](https://img.shields.io/github/last-commit/YangShengzhou03/Jobs_helper?style=for-the-badge&logo=git)](https://github.com/YangShengzhou03/Jobs_helper)
 
 </div>
 
 ---
 
+<div align="center">
+
+**如果这个项目帮助到了您，请给个 Star 支持我一下！**
+
+[![Star History Chart](https://api.star-history.com/svg?repos=YangShengzhou03/Jobs_helper&type=Date)](https://star-history.com/#YangShengzhou03/Jobs_helper&Date)
+
 </div>
+
+---
 
 ## 项目概览
 
@@ -71,11 +71,13 @@ BOSS海投助手架构 (单文件模块化设计)
 | **核心语言**   | JavaScript (ES6+)             | ES2015+  |
 | **脚本引擎**   | Tampermonkey / ScriptCat      | 8.15+    |
 | **浏览器支持** | Chrome, Firefox, Edge（推荐） | 最新版   |
-| **AI 集成**    | 讯飞星火 API / OpenAI API     | -        |
-| **数据存储**   | localStorage                  | -        |
-| **外部依赖**   | crypto-js (加密库)            | 4.1.1+   |
-| **构建工具**   | 原生 JS，无需构建             | -        |
-| **UI 框架**    | 原生 DOM 操作                 | -        |
+
+[![JavaScript](https://img.shields.io/badge/JavaScript-ES6+-yellow?style=flat-square&logo=javascript)](https://developer.mozilla.org/en-US/docs/Web/JavaScript) [![Tampermonkey](https://img.shields.io/badge/Tampermonkey-8.15+-green?style=flat-square&logo=tampermonkey)](https://www.tampermonkey.net/) [![Chrome](https://img.shields.io/badge/Chrome-88+-blue?style=flat-square&logo=google-chrome)](https://www.google.com/chrome/) [![Firefox](https://img.shields.io/badge/Firefox-85+-orange?style=flat-square&logo=firefox-browser)](https://www.mozilla.org/firefox/)
+| **AI 集成** | 讯飞星火 API / OpenAI API | - |
+| **数据存储** | localStorage | - |
+| **外部依赖** | crypto-js (加密库) | 4.1.1+ |
+| **构建工具** | 原生 JS，无需构建 | - |
+| **UI 框架** | 原生 DOM 操作 | - |
 
 ## 安装指南
 
@@ -180,27 +182,16 @@ async function handleAIReply(hrMessage) {
 
 ## 配置说明
 
-### Basic Configuration (Actual Code Configuration)
+### 基本配置
 
 ```javascript
-// Boss_helper.js - Main configuration items
+// config.js - 主要配置项
 const CONFIG = {
-  BASIC_INTERVAL: 1000,        // Basic operation interval (ms)
-  OPERATION_INTERVAL: 1200,  // Specific operation interval (ms)
-  DELAYS: {
-    SHORT: 30,
-    MEDIUM_SHORT: 200,
-    DICT_LIST_LOAD: 300,
-    RESUME_LIST_LOAD: 500,
-    POSITION_DETAIL_LOAD: 800,
-    LONG: 1000,
-  },
-  AI: {
-    MAX_REPLIES_FREE: 5,     // Free version AI reply limit
-    MAX_REPLIES_PREMIUM: 10, // Premium version AI reply limit
-    DEFAULT_ROLE: "你是求职的应届生正在面对HR，回复需满足：20字内，编造专业对口/实习经验/证书任一岗位优势；被问个人信息或岗位条件，直接配合提供合理数据；全程积极真诚无拒绝言辞。",
-  },
-  // ... More configuration items
+  BASIC_INTERVAL: 1000, // 基础操作间隔(ms)
+  OPERATION_INTERVAL: 800, // 具体操作间隔(ms)
+  MAX_REPLIES_FREE: 5, // 免费版AI回复次数
+  MAX_REPLIES_PREMIUM: 10, // 高级版AI回复次数
+  DEFAULT_AI_ROLE: "求职者角色设定", // AI默认人设
 };
 ```
 
@@ -225,35 +216,37 @@ const CONFIG = {
 
 ### 处理效率
 
-| 指标 | 数值 | 描述 |
-|--------|-------|-------------|
-| 平均处理速度 | 2-3 秒/岗位 | 从扫描到完成
-| 最大并发数 | 1 个标签页 | 单标签页处理
-| 每日处理限制 | 50 个岗位 | 防滥用机制
-| 内存使用 | <10MB | 轻量级设计
+| 指标         | 数值        | 说明             |
+| ------------ | ----------- | ---------------- |
+| 平均处理速度 | 2-3 秒/岗位 | 从扫描到完成沟通 |
+| 最大并发数   | 1 个/标签页 | 单标签页处理     |
+| 每日处理上限 | 50 个岗位   | 防滥用机制       |
+| 内存占用     | <10MB       | 轻量级设计       |
 
 ### 成功率统计
 
-| 操作类型 | 成功率 | 备注 |
-|---------------|-------------|-------|
-| 岗位扫描 | 99.8% | 页面结构变化较少 |
-| 自动沟通 | 98.5% | 取决于页面加载速度 |
-| AI 回复 | 95.2% | 受网络和 API 限制 |
-| 简历发送 | 97.3% | 需要 HR 先回复 |
+| 操作类型 | 成功率 | 备注               |
+| -------- | ------ | ------------------ |
+| 岗位扫描 | 99.8%  | 极少数页面结构变化 |
+| 自动沟通 | 98.5%  | 依赖页面加载速度   |
+| AI 回复  | 95.2%  | 受网络和 API 限制  |
+| 简历发送 | 97.3%  | 需要 HR 先回复     |
 
 ## 开发指南
 
-### Actual Project Structure
+### 项目结构
 
 ```
 jobs-helper/
-├── 📄 Boss_helper.js      # Main script file (complete functionality in single file)
-├── 📄 LICENSE            # AGPL-3.0 open source license
-├── 📄 README.md          # Chinese project documentation
-├── 📄 README.en.md       # English project documentation
-└── 📄 预览图/            # Feature screenshots
-    ├── 智能聊天面板.png
-    └── 自动沟通面板.png
+├── Boss_helper.js      # 主入口文件 (包含所有功能模块)
+│   ├── StorageManager     # 存储管理类
+│   ├── StatePersistence   # 状态持久化类
+│   ├── HRInteractionManager # HR交互管理类
+│   ├── Core               # 核心业务逻辑
+│   ├── UI                 # 用户界面组件
+│   ├── 配置常量与工具函数
+│   └── 全局状态管理
+└── README.md           # 项目说明
 ```
 
 ### 开发环境搭建
@@ -281,131 +274,123 @@ git clone https://github.com/YangShengzhou03/Jobs_helper.git
 
 ## 版本历史
 
-### v1.2.3.8 (Current Version) - December 2024
+### v1.2.3.8 (当前版本)
 
-- Enhanced AI reply stability
-- Optimized control panel UI
-- Fixed known browser compatibility issues
-- Improved anti-detection capabilities
+- 增强 AI 回复稳定性
+- 优化控制面板 UI
+- 修复已知浏览器兼容性问题
+- 提升防检测能力
 
 ### v1.1.0
 
-- Added image resume sending feature
-- Enhanced filter condition configuration
-- Improved logging system
-- Optimized performance
+- 新增图片简历发送功能
+- 增强筛选条件配置
+- 改进日志系统
+- 优化性能表现
 
 ### v1.0.0
 
-- Initial version release
-- Basic automated job application functionality
-- AI intelligent reply system
-- Visual control panel
+- 初始版本发布
+- 基础自动化投递功能
+- AI 智能回复系统
+- 可视化控制面板
 
-## 贡献指南
+## 参与贡献
 
 ### 贡献方式
 
 1. **代码贡献** - 提交 PR 修复 bug 或添加新功能
-2. **文档改进** - 改进使用和开发文档
+2. **文档改进** - 完善使用文档和开发文档
 3. **测试反馈** - 测试新功能并提交体验报告
-4. **问题报告** - 提交 issue 报告 bug 或建议
+4. **问题反馈** - 提交 Issue 报告 bug 或建议
 
 ### 开发团队
 
-- **Yangshengzhou** - 项目创建者和主要维护者
-- 欢迎更多开发者加入并贡献！
+- **Yangshengzhou** - 项目创始人和主要维护者
+- 欢迎更多开发者加入贡献！
 
-### 贡献者列表
+### 贡献者名单
 
 [![Contributors](https://contrib.rocks/image?repo=YangShengzhou03/Jobs_helper)](https://github.com/YangShengzhou03/Jobs_helper/graphs/contributors)
 
-## 开源许可证
+## 开源协议
 
-本项目采用 **AGPL-3.0** 开源许可证发布。
+本项目采用 **AGPL-3.0** 开源协议发布。
 
 ### 允许的行为
 
-- Free use and distribution of software
-- Learning and studying source code
-- Submitting improvements and fixes
-- Commercial use under license compliance
+- 自由使用和分发软件
+- 学习和研究源代码
+- 提交改进和修复
+- 在遵守协议的前提下进行商业使用
 
-### Required Compliance Rules
+### 必须遵守的规则
 
-- Modified versions must be open source and retain copyright notices
-- Distribution must include the original license
-- Cannot remove author information and change descriptions
-- Derivative works based on this project must use the same license
+- 修改版本必须开源并保留版权声明
+- 分发时必须包含原始许可证
+- 不得去除作者信息和变更说明
+- 基于本项目的衍生作品必须使用相同协议
 
-Full license content: [AGPL-3.0 License Full Text](https://www.gnu.org/licenses/agpl-3.0.html)
+完整协议内容请参阅: [AGPL-3.0 协议全文](https://www.gnu.org/licenses/agpl-3.0.html)
 
-## Issue Reporting
+## 问题反馈
 
-### Common Issues
+### 常见问题
 
-1. **Script Not Working**
-   - Check if Tampermonkey is enabled
-   - Refresh BOSS Zhipin page
-   - Check browser console error messages
+1. **脚本不生效**
 
-2. **AI Reply Failure**
-   - Check API key configuration
-   - Confirm network connection is normal
-   - Check daily usage limits
+   - 检查 Tampermonkey 是否启用
+   - 刷新 BOSS 直聘页面
+   - 检查浏览器控制台错误信息
 
-3. **Page Recognition Error**
-   - BOSS Zhipin page structure updated
-   - Wait for script version update
+2. **AI 回复失败**
 
-### Submit Issue
+   - 检查 API 密钥配置
+   - 确认网络连接正常
+   - 查看每日使用限额
 
-Please report issues through:
+3. **页面识别错误**
+   - BOSS 直聘页面结构更新
+   - 等待脚本版本更新
 
-1. **GitHub Issues**: [Submit New Issue](https://github.com/YangShengzhou03/Jobs_helper/issues/new)
-2. **Issue Template**: Use the provided issue template
-3. **Required Information**: Include browser version, error logs, reproduction steps
+### 提交 Issue
 
-## Support & Contact
+请通过以下方式反馈问题：
 
-### Official Channels
+1. **GitHub Issues**: [提交新 Issue](https://github.com/YangShengzhou03/Jobs_helper/issues/new)
+2. **问题模板**: 使用提供的 issue 模板
+3. **必要信息**: 包括浏览器版本、错误日志、复现步骤
 
-- **Project Homepage**: https://github.com/YangShengzhou03/Jobs_helper
-- **Documentation Site**: https://yangshengzhou.gitbook.io/jobs_helper
-- **Issue Reporting**: https://github.com/YangShengzhou03/Jobs_helper/issues
+## 支持与联系
 
-### Community Communication
+### 官方渠道
 
-- **QQ Group**: [Join Here](https://jq.qq.com/?_wv=1027&k=5F5J5z5x) (Group ID: 1021471813)
-- **WeChat Official Account**: BOSS海投助手
-- **Developer Email**: 3555844679@qq.com
+- **项目主页**: https://github.com/YangShengzhou03/Jobs_helper
+- **文档网站**: https://yangshengzhou.gitbook.io/jobs_helper
+- **问题反馈**: https://github.com/YangShengzhou03/Jobs_helper/issues
 
-### Business Cooperation
+### 社区交流
 
-For business cooperation needs, please email and indicate "BOSS Helper Cooperation".
+- **QQ 群**: [点击加入](https://jq.qq.com/?_wv=1027&k=5F5J5z5x) (群号: 1021471813)
+- **微信公众号**: BOSS 海投助手
+- **开发者邮箱**: 3555844679@qq.com
 
-## Acknowledgments
+### 商务合作
 
-Thanks to all developers, testers, and users who have contributed to this project!
+如有商务合作需求，请邮件联系并注明"海投助手合作"。
 
-Special thanks to:
-- Tampermonkey team for the excellent script platform
-- iFlytek Spark for AI capability support
-- All users who submitted feedback and improvement suggestions
-- Open source community for continuous support and encouragement
+## 致谢
 
----
+感谢所有为本项目做出贡献的开发者、测试者和用户！
 
-<div align="center">
-
-**If this project helps you, please give it a Star to show your support!**
-
-[Star History Chart](https://api.star-history.com/svg?repos=YangShengzhou03/Jobs_helper&type=Date)
-
-</div>
+特别感谢：
+- Tampermonkey 团队提供的优秀脚本平台
+- 讯飞星火提供的 AI 能力支持
+- 所有提交反馈和改进建议的用户
+- 开源社区的持续支持和鼓励
 
 ---
 
-*Last Updated: December 2024*  
-*Developed and maintained by Yangshengzhou*  
-*Wishing every job seeker finds their ideal job!*
+> _最后更新: 2025 年 10 月_  
+> _由 Yangshengzhou 开发和维护_  
+> _你从不是孤身一人，我们与你共御就业寒冬，愿你能找到心仪的工作。_
