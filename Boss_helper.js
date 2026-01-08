@@ -13,6 +13,7 @@
 // @icon         https://www.zhipin.com/favicon.ico
 // @connect      zhipin.com
 // @connect      spark-api-open.xf-yun.com
+// @connect      112.124.60.16
 // @noframes
 // @require      https://cdnjs.cloudflare.com/ajax/libs/crypto-js/4.1.1/crypto-js.min.js
 // ==/UserScript==
@@ -27,21 +28,9 @@
     DELAYS: {
       SHORT: 30,
       MEDIUM_SHORT: 200,
-      DICT_LIST_LOAD: 300,
-      RESUME_LIST_LOAD: 500,
-      POSITION_DETAIL_LOAD: 800,
-      LONG: 1000,
-    },
-    COLORS: {
-      PRIMARY: "#2196f3",
-      SECONDARY: "#ff5722",
     },
     MINI_ICON_SIZE: 40,
     SELECTORS: {
-      JOB_LIST: {
-        JOB_CARD: "li.job-card-box",
-        CHAT_BTN: "a.op-btn-chat",
-      },
       CHAT: {
         CHAT_INPUT: "#chat-input",
         SEND_BUTTON: ".btn-send",
@@ -57,15 +46,6 @@
       MAX_REPLIES: 30,
       DEFAULT_ROLE:
         "你是求职的应届生正在面对HR，回复需满足：20字内，编造专业对口/实习经验/证书任一岗位优势；被问个人信息或岗位条件，直接配合提供合理数据；全程积极真诚无拒绝言辞。",
-    },
-    MESSAGES: {
-      JOB_MATCHED: "找到匹配岗位: ",
-      JOB_NOT_FOUND: "没有找到符合条件的岗位",
-      START_PROCESSING: "开始自动处理...",
-      STOP_PROCESSING: "已停止自动处理",
-      RESUME_SENT: "简历已发送",
-      AI_REPLYING: "AI 正在回复...",
-      MAX_REPLIES_REACHED: "今日 AI 回复次数已达上限",
     },
     STORAGE_KEYS: {
       PROCESSED_HRS: "processedHRs",
@@ -123,10 +103,6 @@
       useAiReply: true,
     },
 
-    operation: {
-      lastMessageTime: 0,
-    },
-
     user: {
       isPremiumUser: localStorage.getItem("isPremiumUser") === "true",
     },
@@ -135,18 +111,8 @@
       useAutoSendResume: JSON.parse(
         localStorage.getItem("useAutoSendResume") || "false"
       ),
-      autoScrollSpeed: parseInt(
-        localStorage.getItem("autoScrollSpeed") || "500"
-      ),
-      customPhrases: JSON.parse(localStorage.getItem("customPhrases") || "[]"),
       actionDelays: {
         click: parseInt(localStorage.getItem("clickDelay") || "130"),
-      },
-      notifications: {
-        enabled: JSON.parse(
-          localStorage.getItem("notificationsEnabled") || "true"
-        ),
-        sound: JSON.parse(localStorage.getItem("notificationSound") || "true"),
       },
       ai: {
         role:
@@ -170,16 +136,6 @@
       keywordReplies: JSON.parse(
         localStorage.getItem("keywordReplies") || "[]"
       ),
-      intervals: {
-        basic: parseInt(
-          localStorage.getItem("basicInterval") ||
-            CONFIG.BASIC_INTERVAL.toString()
-        ),
-        operation: parseInt(
-          localStorage.getItem("operationInterval") ||
-            CONFIG.OPERATION_INTERVAL.toString()
-        ),
-      },
     },
 
     activation: {
@@ -187,11 +143,6 @@
       activationCode: localStorage.getItem("activationCode") || "",
       cardKey: localStorage.getItem("cardKey") || "",
       activatedAt: localStorage.getItem("activationDate") || "",
-      dailyCommunicationCount: JSON.parse(
-        localStorage.getItem("dailyCommunicationCount") || "0"
-      ),
-      lastCommunicationDate:
-        localStorage.getItem("lastCommunicationDate") || "",
     },
   };
 
@@ -246,8 +197,7 @@
         this.setItem(storageKey, records);
 
         console.log(
-          `存储管理: 添加记录${
-            records.length >= limit ? "并删除最早记录" : ""
+          `存储管理: 添加记录${records.length >= limit ? "并删除最早记录" : ""
           }，当前${storageKey}数量: ${records.length}/${limit}`
         );
       } catch (error) {
@@ -320,13 +270,9 @@
           useAutoSendImageResume: state.settings.useAutoSendImageResume,
           imageResumeData: state.settings.imageResumeData,
           imageResumes: state.settings.imageResumes || [],
-          autoScrollSpeed: state.settings.autoScrollSpeed,
-          customPhrases: state.settings.customPhrases,
           keywordReplies: state.settings.keywordReplies || [],
           theme: state.ui.theme,
           clickDelay: state.settings.actionDelays.click,
-          notificationsEnabled: state.settings.notifications.enabled,
-          notificationSound: state.settings.notifications.sound,
           includeKeywords: state.includeKeywords,
           locationKeywords: state.locationKeywords,
         };
@@ -362,64 +308,56 @@
 
   class ActivationManager {
     static async activateWithCardKey(cardKey) {
-      try {
-        if (!this.validateCardKey(cardKey)) {
-          throw new Error("激活码格式不正确");
-        }
-
-        const apiUrl = `http://112.124.60.16/api/public/card-keys/verify/${cardKey}`;
-
-        const proxyUrl = `https://api.allorigins.win/get?url=${encodeURIComponent(
-          apiUrl
-        )}`;
-
-        const controller = new AbortController();
-        const timeoutId = setTimeout(() => controller.abort(), 10000);
-
-        const response = await fetch(proxyUrl, {
-          method: "GET",
-          mode: "cors",
-          headers: { "Content-Type": "application/json" },
-          signal: controller.signal,
-        });
-
-        clearTimeout(timeoutId);
-
-        if (!response.ok) {
-          throw new Error(`HTTP ${response.status}: ${response.statusText}`);
-        }
-
-        const responseText = await response.text();
-        let data;
+      return new Promise((resolve, reject) => {
         try {
-          const parsed = JSON.parse(responseText);
-          if (parsed.contents) {
-            data = JSON.parse(parsed.contents);
-          } else {
-            throw new Error("代理响应格式错误");
+          if (!this.validateCardKey(cardKey)) {
+            reject(new Error("激活码格式不正确"));
+            return;
           }
-        } catch (e) {
-          throw new Error("代理响应格式错误");
+
+          const apiUrl = `https://112.124.60.16/api/public/card-keys/verify/${cardKey}`;
+
+          GM_xmlhttpRequest({
+            method: "GET",
+            url: apiUrl,
+            headers: {
+              "Content-Type": "application/json",
+            },
+            timeout: 10000,
+            onload: (response) => {
+              try {
+                const data = JSON.parse(response.responseText);
+
+                if (data.code === 200 && data.message === "success") {
+                  state.activation.isActivated = true;
+                  state.activation.activatedAt = new Date().toISOString();
+                  state.activation.cardKey = cardKey;
+
+                  localStorage.setItem("activationStatus", "true");
+                  localStorage.setItem("activationDate", state.activation.activatedAt);
+                  localStorage.setItem("cardKey", cardKey);
+
+                  this.updateActivationUI();
+
+                  resolve(true);
+                } else {
+                  reject(new Error(data.message || "激活码无效或已过期"));
+                }
+              } catch (error) {
+                reject(new Error("响应解析失败: " + error.message));
+              }
+            },
+            onerror: (error) => {
+              reject(new Error("网络请求失败: " + error.message));
+            },
+            ontimeout: () => {
+              reject(new Error("请求超时"));
+            },
+          });
+        } catch (error) {
+          reject(new Error(error.message));
         }
-
-        if (data.code === 200 && data.message === "success") {
-          state.activation.isActivated = true;
-          state.activation.activatedAt = new Date().toISOString();
-          state.activation.cardKey = cardKey;
-
-          localStorage.setItem("activationStatus", "true");
-          localStorage.setItem("activationDate", state.activation.activatedAt);
-          localStorage.setItem("cardKey", cardKey);
-
-          this.updateActivationUI();
-
-          return true;
-        } else {
-          throw new Error(data.message || "激活码无效或已过期");
-        }
-      } catch (error) {
-        throw new Error(error.message);
-      }
+      });
     }
 
     static validateCardKey(cardKey) {
@@ -428,54 +366,46 @@
     }
 
     static async verifyCardKey(cardKey) {
-      try {
-        if (!this.validateCardKey(cardKey)) {
-          throw new Error("激活码格式不正确");
-        }
-
-        const apiUrl = `http://112.124.60.16/api/public/card-keys/verify/${cardKey}`;
-
-        const proxyUrl = `https://api.allorigins.win/get?url=${encodeURIComponent(
-          apiUrl
-        )}`;
-
-        const controller = new AbortController();
-        const timeoutId = setTimeout(() => controller.abort(), 10000);
-
-        const response = await fetch(proxyUrl, {
-          method: "GET",
-          mode: "cors",
-          headers: { "Content-Type": "application/json" },
-          signal: controller.signal,
-        });
-
-        clearTimeout(timeoutId);
-
-        if (!response.ok) {
-          throw new Error(`HTTP ${response.status}: ${response.statusText}`);
-        }
-
-        const responseText = await response.text();
-        let data;
+      return new Promise((resolve, reject) => {
         try {
-          const parsed = JSON.parse(responseText);
-          if (parsed.contents) {
-            data = JSON.parse(parsed.contents);
-          } else {
-            throw new Error("代理响应格式错误");
+          if (!this.validateCardKey(cardKey)) {
+            reject(new Error("激活码格式不正确"));
+            return;
           }
-        } catch (e) {
-          throw new Error("代理响应格式错误");
-        }
 
-        if (data.code === 200 && data.message === "success") {
-          return true;
-        } else {
-          throw new Error(data.message || "激活码无效或已过期");
+          const apiUrl = `https://112.124.60.16/api/public/card-keys/verify/${cardKey}`;
+
+          GM_xmlhttpRequest({
+            method: "GET",
+            url: apiUrl,
+            headers: {
+              "Content-Type": "application/json",
+            },
+            timeout: 10000,
+            onload: (response) => {
+              try {
+                const data = JSON.parse(response.responseText);
+
+                if (data.code === 200 && data.message === "success") {
+                  resolve(true);
+                } else {
+                  reject(new Error(data.message || "激活码无效或已过期"));
+                }
+              } catch (error) {
+                reject(new Error("响应解析失败: " + error.message));
+              }
+            },
+            onerror: (error) => {
+              reject(new Error("网络请求失败: " + error.message));
+            },
+            ontimeout: () => {
+              reject(new Error("请求超时"));
+            },
+          });
+        } catch (error) {
+          reject(new Error("验证失败：" + error.message));
         }
-      } catch (error) {
-        throw new Error("验证失败：" + error.message);
-      }
+      });
     }
 
     static verifyCardKeyWithIframe(cardKey) {
@@ -511,7 +441,7 @@
               } else {
                 reject(new Error(data.message || "激活码无效或已过期"));
               }
-            } catch (e) {
+            } catch {
               reject(new Error("服务器响应格式错误"));
             }
           }
@@ -522,7 +452,7 @@
         try {
           iframe.src = `http://112.124.60.16/api/public/card-keys/verify/${cardKey}`;
           document.body.appendChild(iframe);
-        } catch (e) {
+        } catch {
           clearTimeout(timeoutId);
           document.removeEventListener("message", messageHandler);
           reject(new Error("iframe创建失败"));
@@ -575,9 +505,9 @@
         cardKey: state.activation.cardKey,
         daysSinceActivation: state.activation.activatedAt
           ? Math.floor(
-              (Date.now() - new Date(state.activation.activatedAt).getTime()) /
-                (1000 * 60 * 60 * 24)
-            )
+            (Date.now() - new Date(state.activation.activatedAt).getTime()) /
+            (1000 * 60 * 60 * 24)
+          )
           : 0,
       };
     }
@@ -1180,15 +1110,15 @@
       const buttonTitles =
         this.currentPageType === this.PAGE_TYPES.JOB_LIST
           ? {
-              activate: "激活插件",
-              settings: "插件设置",
-              close: "最小化海投面板",
-            }
+            activate: "激活插件",
+            settings: "插件设置",
+            close: "最小化海投面板",
+          }
           : {
-              activate: "激活插件",
-              settings: "海投设置",
-              close: "最小化聊天面板",
-            };
+            activate: "激活插件",
+            settings: "海投设置",
+            close: "最小化聊天面板",
+          };
 
       const activationIcon = state.activation.isActivated
         ? `<svg t="1767250169245" class="icon" viewBox="0 0 1024 1024" version="1.1" xmlns="http://www.w3.org/2000/svg" p-id="5617" width="200" height="200"><path d="M517.032183 19.734053a493.35132 493.35132 0 1 0 493.351321 493.35132 493.35132 493.35132 0 0 0-493.351321-493.35132z m0 927.500482a434.149162 434.149162 0 1 1 434.149162-434.149162 434.149162 434.149162 0 0 1-434.149162 434.149162z m-31.771825-320.086337h50.913857l28.417036-257.92407H513.085373z m-54.268645-257.92407l-92.750048 193.985739-48.940451-193.985739h-57.426094l72.423974 257.92407H355.21295l133.204857-257.92407z m347.714011 5.722875a148.597418 148.597418 0 0 0-46.177684-4.933513h-119.58836l-28.219695 257.134708h50.913856l9.867026-90.184621h81.896319a116.03623 116.03623 0 0 0 33.153209-4.144151 70.450569 70.450569 0 0 0 24.470226-14.011178 87.619194 87.619194 0 0 0 21.510117-28.811717 109.918674 109.918674 0 0 0 10.853729-36.113317 88.605897 88.605897 0 0 0-5.328194-43.612256A57.623434 57.623434 0 0 0 778.705724 374.947003z m-17.168626 76.962806a48.348429 48.348429 0 0 1-14.80054 33.745231 45.190981 45.190981 0 0 1-26.838312 6.117556H651.223743l7.69628-77.357487H730.159954a45.388321 45.388321 0 0 1 19.734053 2.762767c9.077664 5.525535 13.616496 16.971285 11.643091 33.942571z" p-id="5618" fill="#d81e06"></path></svg>`
@@ -1245,13 +1175,13 @@
       const titleConfig =
         this.currentPageType === this.PAGE_TYPES.JOB_LIST
           ? {
-              main: `<span style="color:var(--primary-color);">BOSS</span>海投助手`,
-              sub: "高效求职 · 智能匹配",
-            }
+            main: `<span style="color:var(--primary-color);">BOSS</span>海投助手`,
+            sub: "高效求职 · 智能匹配",
+          }
           : {
-              main: `<span style="color:var(--primary-color);">BOSS</span>智能聊天`,
-              sub: "智能对话 · 高效沟通",
-            };
+            main: `<span style="color:var(--primary-color);">BOSS</span>智能聊天`,
+            sub: "智能对话 · 高效沟通",
+          };
 
       title.innerHTML = `
         <div style="
@@ -1638,14 +1568,12 @@
             height: 32px;
             border-radius: 50%;
             border: none;
-            background: ${
-              this.currentPageType === this.PAGE_TYPES.JOB_LIST
-                ? "var(--accent-color)"
-                : "var(--accent-color)"
-            };
-            cursor: ${
-              isActivationBtn && isActivated ? "not-allowed" : "pointer"
-            };
+            background: ${this.currentPageType === this.PAGE_TYPES.JOB_LIST
+          ? "var(--accent-color)"
+          : "var(--accent-color)"
+        };
+            cursor: ${isActivationBtn && isActivated ? "not-allowed" : "pointer"
+        };
             font-size: 16px;
             transition: all 0.2s ease;
             display: flex;
@@ -1665,12 +1593,35 @@
         btn.addEventListener("click", onClick);
       }
 
+      // 保存 SVG 的原始 fill 颜色
+      let originalSvgFill = null;
+      if (icon.includes("<svg")) {
+        const svgElement = btn.querySelector("svg");
+        if (svgElement) {
+          const pathElement = svgElement.querySelector("path");
+          if (pathElement) {
+            originalSvgFill = pathElement.getAttribute("fill");
+          }
+        }
+      }
+
       btn.addEventListener("mouseenter", () => {
         // 如果是激活按钮且插件已激活，不应用悬停效果
         if (!(isActivationBtn && isActivated)) {
           btn.style.backgroundColor = "var(--primary-color)";
           btn.style.color = "#fff";
           btn.style.transform = "scale(1.1)";
+
+          // 如果按钮包含 SVG，将 SVG 的 fill 颜色改为白色
+          if (icon.includes("<svg")) {
+            const svgElement = btn.querySelector("svg");
+            if (svgElement) {
+              const pathElement = svgElement.querySelector("path");
+              if (pathElement) {
+                pathElement.setAttribute("fill", "#fff");
+              }
+            }
+          }
         }
       });
 
@@ -1683,6 +1634,17 @@
               : "var(--accent-color)";
           btn.style.color = "var(--primary-color)";
           btn.style.transform = "scale(1)";
+
+          // 如果按钮包含 SVG，恢复 SVG 的原始颜色
+          if (icon.includes("<svg") && originalSvgFill) {
+            const svgElement = btn.querySelector("svg");
+            if (svgElement) {
+              const pathElement = svgElement.querySelector("path");
+              if (pathElement) {
+                pathElement.setAttribute("fill", originalSvgFill);
+              }
+            }
+          }
         }
       });
 
@@ -1691,12 +1653,10 @@
 
     _addButtonHoverEffects(btn) {
       btn.addEventListener("mouseenter", () => {
-        btn.style.transform = "scale(1.05)";
         btn.style.boxShadow = `0 6px 15px rgba(var(--primary-rgb), 0.3)`;
       });
 
       btn.addEventListener("mouseleave", () => {
-        btn.style.transform = "scale(1)";
         btn.style.boxShadow = "0 4px 10px rgba(0,0,0,0.1)";
       });
     },
@@ -1912,71 +1872,6 @@
       "operationInterval",
       settings.intervals.operation.toString()
     );
-
-    if (state.settings) {
-      Object.assign(state.settings, settings);
-    }
-  }
-
-  function loadSettings() {
-    settings.useAutoSendResume = JSON.parse(
-      localStorage.getItem("useAutoSendResume") || "false"
-    );
-    settings.autoScrollSpeed = parseInt(
-      localStorage.getItem("autoScrollSpeed") || "500"
-    );
-    settings.customPhrases = JSON.parse(
-      localStorage.getItem("customPhrases") || "[]"
-    );
-    settings.actionDelays.click = parseInt(
-      localStorage.getItem("clickDelay") || "130"
-    );
-    settings.notifications.enabled = JSON.parse(
-      localStorage.getItem("notificationsEnabled") || "true"
-    );
-    settings.notifications.sound = JSON.parse(
-      localStorage.getItem("notificationSound") || "true"
-    );
-    settings.ai.role =
-      localStorage.getItem("aiRole") ||
-      "你是求职的应届生正在面对HR，回复需满足：20字内，编造专业对口/实习经验/证书任一岗位优势；被问个人信息或岗位条件，直接配合提供合理数据；全程积极真诚无拒绝言辞。";
-
-    settings.useAutoSendImageResume = JSON.parse(
-      localStorage.getItem("useAutoSendImageResume") || "false"
-    );
-
-    try {
-      settings.imageResumes =
-        JSON.parse(localStorage.getItem("imageResumes")) || [];
-    } catch (e) {
-      settings.imageResumes = [];
-    }
-
-    try {
-      settings.recruiterActivityStatus = JSON.parse(
-        localStorage.getItem("recruiterActivityStatus")
-      ) || ["不限"];
-    } catch (e) {
-      settings.recruiterActivityStatus = ["不限"];
-    }
-
-    settings.imageResumeData = localStorage.getItem("imageResumeData") || null;
-
-    settings.communicationMode =
-      localStorage.getItem("communicationMode") || "new-only";
-
-    settings.excludeHeadhunters = JSON.parse(
-      localStorage.getItem("excludeHeadhunters") || "false"
-    );
-
-    settings.intervals = {
-      basic:
-        parseInt(localStorage.getItem("basicInterval")) ||
-        CONFIG.BASIC_INTERVAL,
-      operation:
-        parseInt(localStorage.getItem("operationInterval")) ||
-        CONFIG.OPERATION_INTERVAL,
-    };
 
     if (state.settings) {
       Object.assign(state.settings, settings);
@@ -2705,8 +2600,8 @@
       statusOption.className =
         "select-option" +
         (settings.recruiterActivityStatus &&
-        Array.isArray(settings.recruiterActivityStatus) &&
-        settings.recruiterActivityStatus.includes(option.value)
+          Array.isArray(settings.recruiterActivityStatus) &&
+          settings.recruiterActivityStatus.includes(option.value)
           ? " selected"
           : "");
       statusOption.dataset.value = option.value;
@@ -2727,13 +2622,12 @@
             margin-right: 8px;
             color: rgba(0, 123, 255, 0.9);
             font-weight: bold;
-            display: ${
-              settings.recruiterActivityStatus &&
-              Array.isArray(settings.recruiterActivityStatus) &&
-              settings.recruiterActivityStatus.includes(option.value)
-                ? "inline"
-                : "none"
-            };
+            display: ${settings.recruiterActivityStatus &&
+          Array.isArray(settings.recruiterActivityStatus) &&
+          settings.recruiterActivityStatus.includes(option.value)
+          ? "inline"
+          : "none"
+        };
         `;
 
       const textSpan = document.createElement("span");
@@ -3067,7 +2961,7 @@
       "#recruiter-status-select .select-clear"
     ).style.display =
       settings.recruiterActivityStatus.length > 0 &&
-      !settings.recruiterActivityStatus.includes("不限")
+        !settings.recruiterActivityStatus.includes("不限")
         ? "inline"
         : "none";
 
@@ -3293,7 +3187,7 @@
       
       <!-- Content -->
       <div style="padding: 24px 20px; text-align: center;">
-        <h3 style="color: #333; margin: 0 0 8px 0; font-size: 18px; font-weight: 600;">￥1.99元 永久解锁功能</h3>
+        <h3 style="color: #333; margin: 0 0 8px 0; font-size: 18px; font-weight: 600;">￥2.99元 永久解锁功能</h3>
         <p style="color: #666; font-size: 13px; margin: 0 0 20px 0;">输入激活码，offer快人一步</p>
         
         <div style="margin-bottom: 20px; text-align: left;">
@@ -3334,7 +3228,7 @@
           }
 
           if (!ActivationManager.validateCardKey(code)) {
-            alert("激活码格式不正确，请输入32位激活码");
+            alert("激活码非法，请粘贴正确的激活码");
             return;
           }
 
@@ -3351,10 +3245,9 @@
               );
               if (activationBtn) {
                 activationBtn.innerHTML = "";
-                activationBtn.style.backgroundColor = "#ffd700";
-                activationBtn.style.color = "#fff";
                 activationBtn.style.padding = "0";
               }
+              location.reload();
             }
           } catch (error) {
             if (error.message.includes("The user aborted a request.")) {
@@ -3454,9 +3347,8 @@
         width: 50px;
         height: 26px;
         border-radius: 13px;
-        background-color: ${
-          isChecked && !isDisabled ? "rgba(0, 123, 255, 0.9)" : "#e5e7eb"
-        };
+        background-color: ${isChecked && !isDisabled ? "rgba(0, 123, 255, 0.9)" : "#e5e7eb"
+      };
         cursor: ${isDisabled ? "not-allowed" : "pointer"};
         opacity: ${isDisabled ? "0.5" : "1"};
     `;
@@ -3619,25 +3511,6 @@
       notification.style.opacity = "0";
       setTimeout(() => document.body.removeChild(notification), 300);
     }, 2000);
-  }
-
-  function filterJobsByKeywords(jobDescriptions) {
-    const excludeKeywords = [];
-    const includeKeywords = [];
-
-    return jobDescriptions.filter((description) => {
-      for (const keyword of excludeKeywords) {
-        if (description.includes(keyword)) {
-          return false;
-        }
-      }
-
-      if (includeKeywords.length > 0) {
-        return includeKeywords.some((keyword) => description.includes(keyword));
-      }
-
-      return true;
-    });
   }
 
   const Core = {
@@ -3807,8 +3680,7 @@
         ? `工作地包含[${state.locationKeywords.join("、")}]`
         : "工作地不限";
       this.log(
-        `正在沟通：${++state.currentIndex}/${
-          state.jobList.length
+        `正在沟通：${++state.currentIndex}/${state.jobList.length
         }，${includeLog}，${locationLog}，招聘者"${activeTime}"`
       );
 
@@ -4024,7 +3896,6 @@
         }
 
         await this.delay(CONFIG.DELAYS.MEDIUM_SHORT);
-        const postReplyMessage = await this.getLastFriendMessageText();
       } catch (error) {
         this.log(`处理消息出错: ${error.message}`);
       } finally {
@@ -4189,9 +4060,9 @@
               reject(
                 new Error(
                   "响应解析失败: " +
-                    error.message +
-                    "\n原始响应: " +
-                    response.responseText
+                  error.message +
+                  "\n原始响应: " +
+                  response.responseText
                 )
               );
             }
@@ -4312,7 +4183,6 @@
       toggleProcess();
       this.log("所有岗位沟通完成，恭喜您即将找到理想工作！");
       state.currentIndex = 0;
-      state.operation.lastMessageTime = 0;
     },
 
     log(message) {
@@ -4349,8 +4219,7 @@
       const startTime = new Date();
       Core.log(`开始自动海投，时间：${startTime.toLocaleTimeString()}`);
       Core.log(
-        `筛选条件：职位名包含【${
-          state.includeKeywords.join("、") || "无"
+        `筛选条件：职位名包含【${state.includeKeywords.join("、") || "无"
         }】，工作地包含【${state.locationKeywords.join("、") || "无"}】`
       );
 
@@ -4374,7 +4243,7 @@
 
     if (state.isRunning) {
       elements.controlBtn.textContent = "停止智能聊天";
-      elements.controlBtn.style.background = "#4285f4";
+      elements.controlBtn.style.background = "#34a853";
 
       const startTime = new Date();
       Core.log(`开始智能聊天，时间：${startTime.toLocaleTimeString()}`);
@@ -4382,7 +4251,7 @@
       Core.startProcessing();
     } else {
       elements.controlBtn.textContent = "开始智能聊天";
-      elements.controlBtn.style.background = "#4285f4";
+      elements.controlBtn.style.background = "#34a853";
 
       state.isRunning = false;
 
@@ -4761,9 +4630,8 @@
       if (stepIndex === this.steps.length - 1) {
         buttonsHtml = `
                 <div class="guide-buttons" style="display: flex; justify-content: center; padding: 16px; border-top: 1px solid #f0f0f0; background: #f9fafb;">
-                    <button id="guide-finish-btn" style="padding: 8px 32px; background: ${
-                      step.highlightColor || "#4285f4"
-                    }; color: white; border: none; border-radius: 6px; cursor: pointer; font-size: 14px; font-weight: 500; transition: all 0.2s ease; box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06);">
+                    <button id="guide-finish-btn" style="padding: 8px 32px; background: ${step.highlightColor || "#4285f4"
+          }; color: white; border: none; border-radius: 6px; cursor: pointer; font-size: 14px; font-weight: 500; transition: all 0.2s ease; box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06);">
                         完成
                     </button>
                 </div>
@@ -4772,26 +4640,22 @@
         buttonsHtml = `
                 <div class="guide-buttons" style="display: flex; justify-content: flex-end; padding: 16px; border-top: 1px solid #f0f0f0; background: #f9fafb;">
                     <button id="guide-skip-btn" style="padding: 8px 16px; background: white; color: #4b5563; border: 1px solid #e5e7eb; border-radius: 6px; cursor: pointer; font-size: 14px; font-weight: 500; transition: all 0.2s ease;">跳过</button>
-                    <button id="guide-next-btn" style="padding: 8px 16px; background: ${
-                      step.highlightColor || "#4285f4"
-                    }; color: white; border: none; border-radius: 6px; cursor: pointer; font-size: 14px; font-weight: 500; margin-left: 8px; transition: all 0.2s ease; box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06);">下一步</button>
+                    <button id="guide-next-btn" style="padding: 8px 16px; background: ${step.highlightColor || "#4285f4"
+          }; color: white; border: none; border-radius: 6px; cursor: pointer; font-size: 14px; font-weight: 500; margin-left: 8px; transition: all 0.2s ease; box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06);">下一步</button>
                 </div>
             `;
       }
 
       this.guideElement.innerHTML = `
-            <div class="guide-header" style="padding: 16px; background: ${
-              step.highlightColor || "#4285f4"
-            }; color: white;">
+            <div class="guide-header" style="padding: 16px; background: ${step.highlightColor || "#4285f4"
+        }; color: white;">
                 <div class="guide-title" style="font-size: 16px; font-weight: 600;">海投助手引导</div>
-                <div class="guide-step" style="font-size: 12px; opacity: 0.8; margin-top: 2px;">步骤 ${
-                  stepIndex + 1
-                }/${this.steps.length}</div>
+                <div class="guide-step" style="font-size: 12px; opacity: 0.8; margin-top: 2px;">步骤 ${stepIndex + 1
+        }/${this.steps.length}</div>
             </div>
             <div class="guide-content" style="padding: 20px; font-size: 14px; line-height: 1.6;">
-                <div style="white-space: pre-wrap; font-family: inherit; margin: 0;">${
-                  step.content
-                }</div>
+                <div style="white-space: pre-wrap; font-family: inherit; margin: 0;">${step.content
+        }</div>
             </div>
             ${buttonsHtml}
         `;
@@ -4922,7 +4786,6 @@
         setTimeout(() => {
           this.showStep(this.currentStep);
         }, 300);
-      } else {
       }
     },
 
@@ -5053,7 +4916,8 @@
           const targetElement = document.querySelector(targetSelector);
           if (targetElement) {
             targetElement.textContent =
-              "把常用语换为自我介绍，并设图片简历; 招呼语功能必须启用。";
+              "把常用语换为自我介绍，并设图片简历; 招呼语功能必须启用！！！";
+            targetElement.style.color = "red";
             obs.disconnect();
           }
         });
@@ -5112,7 +4976,7 @@
       return;
     }
 
-    state.settings.keywordReplies.forEach((rule, index) => {
+    state.settings.keywordReplies.forEach((rule, _index) => {
       const ruleElement = document.createElement("div");
       ruleElement.className = "keyword-rule-item";
       ruleElement.style.cssText = `
