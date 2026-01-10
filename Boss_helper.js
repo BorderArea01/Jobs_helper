@@ -30,23 +30,6 @@
       MEDIUM_SHORT: 200,
     },
     MINI_ICON_SIZE: 40,
-    SELECTORS: {
-      CHAT: {
-        CHAT_INPUT: "#chat-input",
-        SEND_BUTTON: ".btn-send",
-        FRIEND_MESSAGE: ".item-friend .text span",
-        COMMON_PHRASE_BTN: ".btn-dict",
-        RESUME_BTN: '.toolbar-btn:contains("发简历")',
-        CONFIRM_SEND: "span.btn-sure-v2",
-        IMAGE_SEND_BTN:
-          '.toolbar-btn-content.icon.btn-sendimg input[type="file"]',
-      },
-    },
-    AI: {
-      MAX_REPLIES: 30,
-      DEFAULT_ROLE:
-        "你是求职的应届生正在面对HR，回复需满足：20字内，编造专业对口/实习经验/证书任一岗位优势；被问个人信息或岗位条件，直接配合提供合理数据；全程积极真诚无拒绝言辞。",
-    },
     STORAGE_KEYS: {
       PROCESSED_HRS: "processedHRs",
       SENT_GREETINGS_HRS: "sentGreetingsHRs",
@@ -54,8 +37,6 @@
       SENT_IMAGE_RESUME_HRS: "sentImageResumeHRs",
       AI_REPLY_COUNT: "aiReplyCount",
       LAST_AI_DATE: "lastAiDate",
-      AI_ROLE: "aiRole",
-      KEYWORD_REPLIES: "keywordReplies",
     },
     STORAGE_LIMITS: {
       PROCESSED_HRS: 500,
@@ -1063,7 +1044,7 @@
             right: 24px;
             width: clamp(300px, 80vw, 400px);
             border-radius: 12px;
-            padding: 18px;
+            padding: 12px;
             font-family: 'Segoe UI', system-ui, sans-serif;
             z-index: 2147483647;
             display: flex;
@@ -1235,15 +1216,7 @@
 
       const filterContainer = this._createFilterContainer();
 
-      elements.controlBtn = this._createTextButton(
-        "启动海投",
-        "var(--primary-color)",
-        () => {
-          toggleProcess();
-        }
-      );
-
-      container.append(filterContainer, elements.controlBtn);
+      container.append(filterContainer);
       return container;
     },
 
@@ -1315,7 +1288,7 @@
             background: var(--secondary-color);
             border-radius: 12px;
             padding: 15px;
-            margin-bottom: 15px;
+            margin-bottom: 0px;
         `;
 
       const filterRow = document.createElement("div");
@@ -1341,41 +1314,15 @@
 
       filterRow.append(includeFilterCol, locationFilterCol);
 
-      const joinGroupBtn = document.createElement("button");
-      joinGroupBtn.className = "boss-advanced-filter-btn";
-      joinGroupBtn.innerHTML = '<i class="fa fa-sliders"></i> 海投服务群';
-      joinGroupBtn.style.cssText = `
-            width: 100%;
-            padding: 8px 10px;
-            background: white;
-            color: var(--primary-color);
-            border: 1px solid var(--primary-color);
-            border-radius: 8px;
-            cursor: pointer;
-            font-size: 14px;
-            text-align: center;
-            transition: all 0.2s ease;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            gap: 5px;
-        `;
+      elements.controlBtn = this._createTextButton(
+        "启动海投",
+        "var(--primary-color)",
+        () => {
+          toggleProcess();
+        }
+      );
 
-      joinGroupBtn.addEventListener("click", () => {
-        window.open("https://qm.qq.com/q/ZNOz2ZZb6S", "_blank");
-      });
-
-      joinGroupBtn.addEventListener("mouseenter", () => {
-        joinGroupBtn.style.backgroundColor = "var(--primary-color)";
-        joinGroupBtn.style.color = "white";
-      });
-
-      joinGroupBtn.addEventListener("mouseleave", () => {
-        joinGroupBtn.style.backgroundColor = "white";
-        joinGroupBtn.style.color = "var(--primary-color)";
-      });
-
-      filterContainer.append(filterRow, joinGroupBtn);
+      filterContainer.append(filterRow, elements.controlBtn);
       return filterContainer;
     },
 
@@ -1391,7 +1338,6 @@
       const input = document.createElement("input");
       input.id = id;
       input.placeholder = placeholder;
-      input.className = "boss-filter-input";
       input.style.cssText = `
             width: 100%;
             padding: 8px 10px;
@@ -1449,7 +1395,7 @@
           : "boss-chat-log";
 
       const height =
-        this.currentPageType === this.PAGE_TYPES.JOB_LIST ? "180px" : "220px";
+        this.currentPageType === this.PAGE_TYPES.JOB_LIST ? "260px" : "260px";
 
       log.style.cssText = `
             height: ${height};
@@ -1501,7 +1447,7 @@
             padding-top: 15px;
             border-top: 1px solid var(--accent-color);
             margin-top: auto;
-            padding: 15px;
+            padding: 0px;
         `;
 
       const statsContainer = document.createElement("div");
@@ -2143,7 +2089,7 @@
 
     addKeywordBtn.addEventListener("click", () => {
       if (!state.activation.isActivated) {
-        showNotification("请先激活会员以使用关键词自动回复功能", "error");
+        showNotification("请激活以使用关键词自动回复功能", "error");
         return;
       }
       addKeywordReplyRule();
@@ -2644,6 +2590,10 @@
     });
 
     statusHeader.addEventListener("click", () => {
+      if (!state.activation.isActivated) {
+        showNotification("请激活解锁投递筛选功能", "error");
+        return;
+      }
       statusOptions.style.display =
         statusOptions.style.display === "block" ? "none" : "block";
       statusIcon.style.transform =
@@ -3602,7 +3552,9 @@
 
     async processJobList() {
       const excludeHeadhunters = settings.excludeHeadhunters;
-      const activeStatusFilter = settings.recruiterActivityStatus;
+      const activeStatusFilter = state.activation.isActivated
+        ? settings.recruiterActivityStatus
+        : ["不限"];
 
       state.jobList = Array.from(
         document.querySelectorAll("li.job-card-box")
