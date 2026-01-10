@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         BOSS海投助手
 // @namespace    https://github.com/yangshengzhou03
-// @version      1.2.4.0
+// @version      1.2.4.1
 // @description  求职工具！Yangshengzhou开发用于提高BOSS直聘投递效率，批量沟通，高效求职
 // @author       Yangshengzhou
 // @match        https://www.zhipin.com/web/*
@@ -3829,6 +3829,7 @@
 
         const logItem = document.createElement("div");
         logItem.className = "log-item";
+        logItem.style.padding = "0px 8px";
         logItem.textContent = logEntry;
         logPanel.appendChild(logItem);
         logPanel.scrollTop = logPanel.scrollHeight;
