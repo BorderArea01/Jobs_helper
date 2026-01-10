@@ -58,9 +58,6 @@
     ui: {
       isMinimized: false,
       theme: localStorage.getItem("theme") || "light",
-      showWelcomeMessage: JSON.parse(
-        localStorage.getItem("showWelcomeMessage") || "true"
-      ),
     },
 
     hrInteractions: {
@@ -82,10 +79,6 @@
       replyCount: JSON.parse(localStorage.getItem("aiReplyCount") || "0"),
       lastAiDate: localStorage.getItem("lastAiDate") || "",
       useAiReply: true,
-    },
-
-    user: {
-      isPremiumUser: localStorage.getItem("isPremiumUser") === "true",
     },
 
     settings: {
@@ -124,6 +117,13 @@
       activationCode: localStorage.getItem("activationCode") || "",
       cardKey: localStorage.getItem("cardKey") || "",
       activatedAt: localStorage.getItem("activationDate") || "",
+    },
+
+    comments: {
+      currentCompanyName: "",
+      commentsList: [],
+      isLoading: false,
+      isCommentMode: false,
     },
   };
 
@@ -244,8 +244,6 @@
           aiReplyCount: state.ai.replyCount,
           lastAiDate: state.ai.lastAiDate,
 
-          showWelcomeMessage: state.ui.showWelcomeMessage,
-          isPremiumUser: state.user.isPremiumUser,
           useAiReply: state.ai.useAiReply,
           useAutoSendResume: state.settings.useAutoSendResume,
           useAutoSendImageResume: state.settings.useAutoSendImageResume,
@@ -317,9 +315,6 @@
                   localStorage.setItem("activationStatus", "true");
                   localStorage.setItem("activationDate", state.activation.activatedAt);
                   localStorage.setItem("cardKey", cardKey);
-
-                  this.updateActivationUI();
-
                   resolve(true);
                 } else {
                   reject(new Error(data.message || "激活码无效或已过期"));
@@ -346,151 +341,19 @@
       return keyPattern.test(cardKey);
     }
 
-    static async verifyCardKey(cardKey) {
-      return new Promise((resolve, reject) => {
-        try {
-          if (!this.validateCardKey(cardKey)) {
-            reject(new Error("激活码格式不正确"));
-            return;
-          }
-
-          const apiUrl = `https://112.124.60.16/api/public/card-keys/verify/${cardKey}`;
-
-          GM_xmlhttpRequest({
-            method: "GET",
-            url: apiUrl,
-            headers: {
-              "Content-Type": "application/json",
-            },
-            timeout: 10000,
-            onload: (response) => {
-              try {
-                const data = JSON.parse(response.responseText);
-
-                if (data.code === 200 && data.message === "success") {
-                  resolve(true);
-                } else {
-                  reject(new Error(data.message || "激活码无效或已过期"));
-                }
-              } catch (error) {
-                reject(new Error("响应解析失败: " + error.message));
-              }
-            },
-            onerror: (error) => {
-              reject(new Error("网络请求失败: " + error.message));
-            },
-            ontimeout: () => {
-              reject(new Error("请求超时"));
-            },
-          });
-        } catch (error) {
-          reject(new Error("验证失败：" + error.message));
-        }
-      });
-    }
-
-    static verifyCardKeyWithIframe(cardKey) {
-      return new Promise((resolve, reject) => {
-        const iframe = document.createElement("iframe");
-        iframe.style.display = "none";
-
-        const timeoutId = setTimeout(() => {
-          if (iframe.parentNode) {
-            iframe.parentNode.removeChild(iframe);
-          }
-          reject(new Error("激活服务器响应超时"));
-        }, 15000);
-
-        const messageHandler = (event) => {
-          if (event.origin === "https://112.124.60.16") {
-            clearTimeout(timeoutId);
-            if (iframe.parentNode) {
-              iframe.parentNode.removeChild(iframe);
-            }
-            document.removeEventListener("message", messageHandler);
-
-            try {
-              let data;
-              if (typeof event.data === "string") {
-                data = JSON.parse(event.data);
-              } else {
-                data = event.data;
-              }
-
-              if (data.code === 200 && data.message === "success") {
-                resolve(true);
-              } else {
-                reject(new Error(data.message || "激活码无效或已过期"));
-              }
-            } catch {
-              reject(new Error("服务器响应格式错误"));
-            }
-          }
-        };
-
-        document.addEventListener("message", messageHandler);
-
-        try {
-          iframe.src = `http://112.124.60.16/api/public/card-keys/verify/${cardKey}`;
-          document.body.appendChild(iframe);
-        } catch {
-          clearTimeout(timeoutId);
-          document.removeEventListener("message", messageHandler);
-          reject(new Error("iframe创建失败"));
-        }
-      });
-    }
-
     static checkActivationStatus() {
       const activationStatus = localStorage.getItem("activationStatus");
       const activationDate = localStorage.getItem("activationDate");
       const cardKey = localStorage.getItem("cardKey");
 
       if (activationStatus === "true" && activationDate && cardKey) {
-        // 启动时只检查本地存储，不进行网络验证
         state.activation.isActivated = true;
         state.activation.activatedAt = activationDate;
         state.activation.cardKey = cardKey;
-        this.updateActivationUI();
         return true;
       }
 
       return false;
-    }
-
-    static clearActivation() {
-      state.activation.isActivated = false;
-      state.activation.activatedAt = "";
-      state.activation.cardKey = "";
-
-      localStorage.removeItem("activationStatus");
-      localStorage.removeItem("activationDate");
-      localStorage.removeItem("cardKey");
-
-      this.updateActivationUI();
-    }
-
-    static updateActivationUI() {
-      const activationBtn = document.querySelector(
-        "#boss-activation-btn .boss-icon"
-      );
-      if (activationBtn) {
-        activationBtn.textContent = "💎";
-      }
-    }
-
-    static getUsageStats() {
-      return {
-        isActivated: state.activation.isActivated,
-        activatedAt: state.activation.activatedAt,
-        cardKey: state.activation.cardKey,
-        daysSinceActivation: state.activation.activatedAt
-          ? Math.floor(
-            (Date.now() - new Date(state.activation.activatedAt).getTime()) /
-            (1000 * 60 * 60 * 24)
-          )
-          : 0,
-      };
     }
   }
 
@@ -640,7 +503,7 @@
         inputBox.textContent = "";
         inputBox.focus();
         document.execCommand("insertText", false, replyText);
-        await Core.delay(Core.operationInterval / 10);
+        await Core.delay(CONFIG.OPERATION_INTERVAL / 10);
 
         const sendButton = document.querySelector(".btn-send");
         if (sendButton) {
@@ -972,6 +835,27 @@
       this._applyTheme();
       this.createControlPanel();
       this.createMiniIcon();
+
+      if (this.currentPageType === this.PAGE_TYPES.JOB_LIST && !state.isRunning) {
+        setTimeout(() => {
+          Core.loadAndDisplayComments();
+        }, 500);
+      }
+
+      this.setupJobCardClickListener();
+    },
+
+    setupJobCardClickListener() {
+      if (this.currentPageType === this.PAGE_TYPES.JOB_LIST) {
+        document.addEventListener("click", (e) => {
+          const jobCard = e.target.closest("li.job-card-box");
+          if (jobCard && !state.isRunning) {
+            setTimeout(() => {
+              Core.loadAndDisplayComments();
+            }, 500);
+          }
+        });
+      }
     },
 
     createControlPanel() {
@@ -1715,16 +1599,8 @@
     useAutoSendResume: JSON.parse(
       localStorage.getItem("useAutoSendResume") || "false"
     ),
-    autoScrollSpeed: parseInt(localStorage.getItem("autoScrollSpeed") || "500"),
-    customPhrases: JSON.parse(localStorage.getItem("customPhrases") || "[]"),
     actionDelays: {
       click: parseInt(localStorage.getItem("clickDelay") || "130"),
-    },
-    notifications: {
-      enabled: JSON.parse(
-        localStorage.getItem("notificationsEnabled") || "true"
-      ),
-      sound: JSON.parse(localStorage.getItem("notificationSound") || "true"),
     },
     ai: {
       role:
@@ -1748,15 +1624,6 @@
     excludeHeadhunters: JSON.parse(
       localStorage.getItem("excludeHeadhunters") || "false"
     ),
-
-    intervals: {
-      basic:
-        parseInt(localStorage.getItem("basicInterval")) ||
-        CONFIG.BASIC_INTERVAL,
-      operation:
-        parseInt(localStorage.getItem("operationInterval")) ||
-        CONFIG.OPERATION_INTERVAL,
-    },
   };
 
   function saveSettings() {
@@ -1764,23 +1631,7 @@
       "useAutoSendResume",
       settings.useAutoSendResume.toString()
     );
-    localStorage.setItem(
-      "autoScrollSpeed",
-      settings.autoScrollSpeed.toString()
-    );
-    localStorage.setItem(
-      "customPhrases",
-      JSON.stringify(settings.customPhrases)
-    );
     localStorage.setItem("clickDelay", settings.actionDelays.click.toString());
-    localStorage.setItem(
-      "notificationsEnabled",
-      settings.notifications.enabled.toString()
-    );
-    localStorage.setItem(
-      "notificationSound",
-      settings.notifications.sound.toString()
-    );
     localStorage.setItem("aiRole", settings.ai.role);
 
     localStorage.setItem("autoReply", settings.autoReply.toString());
@@ -1811,12 +1662,6 @@
     localStorage.setItem(
       "excludeHeadhunters",
       settings.excludeHeadhunters.toString()
-    );
-
-    localStorage.setItem("basicInterval", settings.intervals.basic.toString());
-    localStorage.setItem(
-      "operationInterval",
-      settings.intervals.operation.toString()
     );
 
     if (state.settings) {
@@ -1988,22 +1833,7 @@
         margin-right: 5px;
     `;
 
-    const intervalTab = document.createElement("button");
-    intervalTab.textContent = "间隔设置";
-    intervalTab.className = "settings-tab";
-    intervalTab.style.cssText = `
-        padding: 9px 15px;
-        background: rgba(0, 0, 0, 0.05);
-        color: #333;
-        border: none;
-        border-radius: 8px 8px 0 0;
-        font-weight: 500;
-        cursor: pointer;
-        transition: all 0.2s ease;
-        margin-right: 5px;
-    `;
-
-    tabsContainer.append(aiTab, advancedTab, intervalTab);
+    tabsContainer.append(aiTab, advancedTab);
 
     const aiSettingsPanel = document.createElement("div");
     aiSettingsPanel.id = "ai-settings-panel";
@@ -2648,107 +2478,12 @@
       recruiterStatusSetting
     );
 
-    const intervalSettingsPanel = document.createElement("div");
-    intervalSettingsPanel.id = "interval-settings-panel";
-    intervalSettingsPanel.style.display = "none";
-
-    const basicIntervalSettingResult = createSettingItem(
-      "基本间隔",
-      "滚动、检查新聊天等间隔时间（毫秒）",
-      () => document.getElementById("basic-interval-input")
-    );
-
-    const basicIntervalSetting = basicIntervalSettingResult.settingItem;
-
-    const basicIntervalInput = document.createElement("input");
-    basicIntervalInput.id = "basic-interval-input";
-    basicIntervalInput.type = "number";
-    basicIntervalInput.min = 500;
-    basicIntervalInput.max = 10000;
-    basicIntervalInput.step = 100;
-    basicIntervalInput.style.cssText = `
-        width: 100%;
-        padding: 10px;
-        border-radius: 8px;
-        border: 1px solid #d1d5db;
-        font-size: 14px;
-        margin-top: 10px;
-        transition: all 0.2s ease;
-    `;
-
-    addFocusBlurEffects(basicIntervalInput);
-    basicIntervalSetting.append(basicIntervalInput);
-
-    const operationIntervalSettingResult = createSettingItem(
-      "操作间隔",
-      "点击沟通按钮之间的间隔时间（毫秒）",
-      () => document.getElementById("operation-interval-input")
-    );
-
-    const operationIntervalSetting = operationIntervalSettingResult.settingItem;
-
-    const operationIntervalInput = document.createElement("input");
-    operationIntervalInput.id = "operation-interval-input";
-    operationIntervalInput.type = "number";
-    operationIntervalInput.min = 100;
-    operationIntervalInput.max = 2000;
-    operationIntervalInput.step = 50;
-    operationIntervalInput.style.cssText = `
-        width: 100%;
-        padding: 10px;
-        border-radius: 8px;
-        border: 1px solid #d1d5db;
-        font-size: 14px;
-        margin-top: 10px;
-        transition: all 0.2s ease;
-    `;
-
-    addFocusBlurEffects(operationIntervalInput);
-    operationIntervalSetting.append(operationIntervalInput);
-
-    const scrollSpeedSettingResult = createSettingItem(
-      "自动滚动速度",
-      "页面自动滚动的速度 (毫秒/像素)",
-      () => document.getElementById("scroll-speed-input")
-    );
-
-    const scrollSpeedSetting = scrollSpeedSettingResult.settingItem;
-
-    const scrollSpeedInput = document.createElement("input");
-    scrollSpeedInput.id = "scroll-speed-input";
-    scrollSpeedInput.type = "number";
-    scrollSpeedInput.min = 100;
-    scrollSpeedInput.max = 2000;
-    scrollSpeedInput.step = 50;
-    scrollSpeedInput.style.cssText = `
-        width: 100%;
-        padding: 10px;
-        border-radius: 8px;
-        border: 1px solid #d1d5db;
-        font-size: 14px;
-        margin-top: 10px;
-        transition: all 0.2s ease;
-    `;
-
-    addFocusBlurEffects(scrollSpeedInput);
-    scrollSpeedSetting.append(scrollSpeedInput);
-
-    intervalSettingsPanel.append(
-      basicIntervalSetting,
-      operationIntervalSetting,
-      scrollSpeedSetting
-    );
-
     aiTab.addEventListener("click", () => {
       setActiveTab(aiTab, aiSettingsPanel);
     });
 
     advancedTab.addEventListener("click", () => {
       setActiveTab(advancedTab, advancedSettingsPanel);
-    });
-
-    intervalTab.addEventListener("click", () => {
-      setActiveTab(intervalTab, intervalSettingsPanel);
     });
 
     const dialogFooter = document.createElement("div");
@@ -2773,35 +2508,6 @@
           const aiRoleInput = document.getElementById("ai-role-input");
           settings.ai.role = aiRoleInput ? aiRoleInput.value : "";
 
-          const basicIntervalInput = document.getElementById(
-            "basic-interval-input"
-          );
-          const basicIntervalValue = basicIntervalInput
-            ? parseInt(basicIntervalInput.value)
-            : settings.intervals.basic;
-          settings.intervals.basic = isNaN(basicIntervalValue)
-            ? settings.intervals.basic
-            : basicIntervalValue;
-
-          const operationIntervalInput = document.getElementById(
-            "operation-interval-input"
-          );
-          const operationIntervalValue = operationIntervalInput
-            ? parseInt(operationIntervalInput.value)
-            : settings.intervals.operation;
-          settings.intervals.operation = isNaN(operationIntervalValue)
-            ? settings.intervals.operation
-            : operationIntervalValue;
-
-          const scrollSpeedInput =
-            document.getElementById("scroll-speed-input");
-          const scrollSpeedValue = scrollSpeedInput
-            ? parseInt(scrollSpeedInput.value)
-            : settings.autoScrollSpeed;
-          settings.autoScrollSpeed = isNaN(scrollSpeedValue)
-            ? settings.autoScrollSpeed
-            : scrollSpeedValue;
-
           saveSettings();
 
           showNotification("设置已保存");
@@ -2818,8 +2524,7 @@
     dialogContent.append(
       tabsContainer,
       aiSettingsPanel,
-      advancedSettingsPanel,
-      intervalSettingsPanel
+      advancedSettingsPanel
     );
     dialog.append(dialogHeader, dialogContent, dialogFooter);
 
@@ -2961,23 +2666,6 @@
     );
     if (excludeHeadhuntersInput) {
       excludeHeadhuntersInput.checked = settings.excludeHeadhunters;
-    }
-
-    const basicIntervalInput = document.getElementById("basic-interval-input");
-    if (basicIntervalInput) {
-      basicIntervalInput.value = settings.intervals.basic.toString();
-    }
-
-    const operationIntervalInput = document.getElementById(
-      "operation-interval-input"
-    );
-    if (operationIntervalInput) {
-      operationIntervalInput.value = settings.intervals.operation.toString();
-    }
-
-    const scrollSpeedInput = document.getElementById("scroll-speed-input");
-    if (scrollSpeedInput) {
-      scrollSpeedInput.value = settings.autoScrollSpeed.toString();
     }
 
     const autoSendImageResumeInput = document.querySelector(
@@ -3137,7 +2825,7 @@
       
       <!-- Content -->
       <div style="padding: 24px 20px; text-align: center;">
-        <h3 style="color: #333; margin: 0 0 8px 0; font-size: 18px; font-weight: 600;">￥2.99元 永久解锁功能</h3>
+        <h3 style="color: #333; margin: 0 0 8px 0; font-size: 18px; font-weight: 600;">￥4.9元 永久解锁功能</h3>
         <p style="color: #666; font-size: 13px; margin: 0 0 20px 0;">输入激活码，offer快人一步</p>
         
         <div style="margin-bottom: 20px; text-align: left;">
@@ -3413,7 +3101,6 @@
     const panels = [
       document.getElementById("ai-settings-panel"),
       document.getElementById("advanced-settings-panel"),
-      document.getElementById("interval-settings-panel"),
     ];
 
     tabs.forEach((t) => {
@@ -3466,11 +3153,6 @@
   const Core = {
     CONFIG,
 
-    basicInterval:
-      parseInt(localStorage.getItem("basicInterval")) || CONFIG.BASIC_INTERVAL,
-    operationInterval:
-      parseInt(localStorage.getItem("operationInterval")) ||
-      CONFIG.OPERATION_INTERVAL,
     messageObserver: null,
     lastProcessedMessage: null,
     processingMessage: false,
@@ -3502,7 +3184,7 @@
         if (location.pathname.includes("/jobs")) await this.processJobList();
         else if (location.pathname.includes("/chat"))
           await this.handleChatPage();
-        await this.delay(this.basicInterval);
+        await this.delay(CONFIG.BASIC_INTERVAL);
       }
     },
 
@@ -3510,7 +3192,7 @@
       return new Promise((resolve) => {
         const cardSelector = "li.job-card-box";
         const maxHistory = 3;
-        const waitTime = this.basicInterval;
+        const waitTime = CONFIG.BASIC_INTERVAL;
         let cardCountHistory = [];
         let isStopped = false;
 
@@ -3604,7 +3286,7 @@
       currentCard.scrollIntoView({ behavior: "smooth", block: "center" });
       currentCard.click();
 
-      await this.delay(this.operationInterval * 2);
+      await this.delay(CONFIG.OPERATION_INTERVAL * 2);
 
       let activeTime = "未知";
       const onlineTag = document.querySelector(".boss-online-tag");
@@ -3647,7 +3329,7 @@
     },
 
     async handleGreetingModal() {
-      await this.delay(this.operationInterval * 4);
+      await this.delay(CONFIG.OPERATION_INTERVAL * 4);
 
       const btn = [
         ...document.querySelectorAll(".default-btn.cancel-btn"),
@@ -3655,7 +3337,7 @@
 
       if (btn) {
         btn.click();
-        await this.delay(this.operationInterval * 2);
+        await this.delay(CONFIG.OPERATION_INTERVAL * 2);
       }
     },
 
@@ -3683,7 +3365,7 @@
         settings.communicationIncludeKeywords.trim()
       ) {
         await this.simulateClick(latestChatLi.querySelector(".figure"));
-        await this.delay(this.operationInterval * 2);
+        await this.delay(CONFIG.OPERATION_INTERVAL * 2);
 
         const positionName = this.getPositionNameFromChat();
         const includeKeywords = settings.communicationIncludeKeywords
@@ -3711,7 +3393,7 @@
         await this.simulateClick(latestChatLi.querySelector(".figure"));
         latestChatLi.classList.add("last-clicked");
 
-        await this.delay(this.operationInterval);
+        await this.delay(CONFIG.OPERATION_INTERVAL);
         await HRInteractionManager.handleHRInteraction(hrKey);
 
         if (settings.communicationMode === "auto") {
@@ -3793,7 +3475,7 @@
       this.processingMessage = true;
 
       try {
-        await this.delay(this.operationInterval);
+        await this.delay(CONFIG.OPERATION_INTERVAL);
 
         const lastMessage = await this.getLastFriendMessageText();
         if (!lastMessage) return;
@@ -3916,9 +3598,9 @@
           StatePersistence.saveState();
         }
 
-        const maxReplies = state.user.isPremiumUser ? 25 : 10;
+        const maxReplies = 10;
         if (state.ai.replyCount >= maxReplies) {
-          this.log(`免费版AI回复已达上限`);
+          this.log(`AI回复已达上限`);
           return false;
         }
 
@@ -3935,7 +3617,7 @@
         inputBox.textContent = "";
         inputBox.focus();
         document.execCommand("insertText", false, aiReplyText);
-        await this.delay(this.operationInterval / 10);
+        await this.delay(CONFIG.OPERATION_INTERVAL / 10);
 
         const sendButton = document.querySelector(".btn-send");
         if (sendButton) {
@@ -4141,6 +3823,10 @@
       const logEntry = `[${new Date().toLocaleTimeString()}] ${message}`;
       const logPanel = document.querySelector("#pro-log");
       if (logPanel) {
+        if (state.comments.isCommentMode) {
+          return;
+        }
+
         const logItem = document.createElement("div");
         logItem.className = "log-item";
         logItem.textContent = logEntry;
@@ -4148,12 +3834,279 @@
         logPanel.scrollTop = logPanel.scrollHeight;
       }
     },
+
+    async getCurrentCompanyName() {
+      try {
+        let companyName = "";
+        let retries = 0;
+        const maxRetries = 10;
+
+        while (retries < maxRetries && !companyName) {
+          const bossInfoAttr = document.querySelector(".boss-info-attr");
+          if (bossInfoAttr) {
+            const text = bossInfoAttr.textContent.trim();
+            if (text) {
+              const parts = text.split("·");
+              if (parts.length >= 1) {
+                companyName = parts[0].trim();
+                if (companyName) {
+                  return companyName;
+                }
+              }
+            }
+          }
+
+          retries++;
+          if (retries < maxRetries) {
+            await this.delay(200);
+          }
+        }
+
+        return companyName;
+      } catch (error) {
+        console.log(`获取公司名失败: ${error.message}`);
+        return "";
+      }
+    },
+
+    async fetchCompanyComments(companyName, page = 1, size = 10) {
+      return new Promise((resolve, reject) => {
+        if (!companyName) {
+          resolve({ success: false, data: null, message: "公司名不能为空" });
+          return;
+        }
+
+        const apiUrl = `https://112.124.60.16/api/public/boss-reviews?company_name=${encodeURIComponent(companyName)}&page=${page}&size=${size}`;
+
+        GM_xmlhttpRequest({
+          method: "GET",
+          url: apiUrl,
+          headers: {
+            "Content-Type": "application/json",
+          },
+          timeout: 10000,
+          onload: (response) => {
+            try {
+              const data = JSON.parse(response.responseText);
+              if (data.code === 200) {
+                resolve({ success: true, data: data.data, message: data.message });
+              } else {
+                resolve({ success: false, data: null, message: data.message || "获取评论失败" });
+              }
+            } catch (error) {
+              console.log(`解析评论数据失败: ${error.message}`);
+              resolve({ success: false, data: null, message: "响应解析失败" });
+            }
+          },
+          onerror: (error) => {
+            console.log(`获取评论失败: ${error.message}`);
+            resolve({ success: false, data: null, message: "网络请求失败" });
+          },
+          ontimeout: () => {
+            console.log("获取评论超时");
+            resolve({ success: false, data: null, message: "请求超时" });
+          },
+        });
+      });
+    },
+
+    async submitCompanyComment(companyName, comment) {
+      return new Promise((resolve, reject) => {
+        if (!companyName || !comment) {
+          resolve({ success: false, message: "公司名和评论不能为空" });
+          return;
+        }
+
+        const cardKey = localStorage.getItem("cardKey");
+        if (!cardKey) {
+          resolve({ success: false, message: "激活异常，请先激活" });
+          return;
+        }
+
+        const apiUrl = `https://112.124.60.16/api/public/boss-reviews`;
+
+        GM_xmlhttpRequest({
+          method: "POST",
+          url: apiUrl,
+          headers: {
+            "Content-Type": "application/json",
+          },
+          data: JSON.stringify({
+            card_key: cardKey,
+            company_name: companyName,
+            content: comment,
+          }),
+          timeout: 10000,
+          onload: (response) => {
+            try {
+              const data = JSON.parse(response.responseText);
+              if (data.code === 200) {
+                resolve({ success: true, message: data.message || "评论发布成功" });
+              } else {
+                resolve({ success: false, message: data.message || "评论提交失败" });
+              }
+            } catch (error) {
+              resolve({ success: false, message: "响应解析失败" });
+            }
+          },
+          onerror: (error) => {
+            resolve({ success: false, message: "网络请求失败" });
+          },
+          ontimeout: () => {
+            resolve({ success: false, message: "请求超时" });
+          },
+        });
+      });
+    },
+
+    displayComments(comments, companyName) {
+      const logPanel = document.querySelector("#pro-log");
+      if (!logPanel) return;
+
+      logPanel.innerHTML = "";
+      logPanel.style.position = "relative";
+      logPanel.style.padding = "0";
+      logPanel.style.height = "260px";
+      logPanel.style.display = "flex";
+      logPanel.style.flexDirection = "column";
+
+      if (!companyName) {
+        const noCompanyItem = document.createElement("div");
+        noCompanyItem.className = "comment-item";
+        noCompanyItem.style.cssText = "padding: 0px; border-bottom: 1px solid #e5e7eb; color: #6b7280; text-align: center;";
+        noCompanyItem.textContent = "未找到公司信息";
+        logPanel.appendChild(noCompanyItem);
+        return;
+      }
+
+      const contentContainer = document.createElement("div");
+      contentContainer.className = "comment-content-container";
+      contentContainer.style.cssText = "flex: 1; overflow-y: auto; padding: 12px; scrollbar-width: thin; scrollbar-color: var(--primary-color) var(--secondary-color);";
+
+      const headerItem = document.createElement("div");
+      headerItem.className = "comment-header";
+      headerItem.style.cssText = "padding: 0px; border-radius: 0px; margin-bottom: 0px;";
+      headerItem.innerHTML = `
+        <div style="color: #1f2937; font-size: 12px; margin-bottom: 0px;">${companyName}</div>
+      `;
+      contentContainer.appendChild(headerItem);
+
+      if (!comments || comments.length === 0) {
+        const noCommentsItem = document.createElement("div");
+        noCommentsItem.className = "comment-item";
+        noCommentsItem.style.cssText = "padding: 12px; border-bottom: 1px solid #e5e7eb; color: #6b7280; text-align: center;";
+        noCommentsItem.textContent = "还没有评论哦，来说说你的求职体验吧！";
+        contentContainer.appendChild(noCommentsItem);
+      } else {
+        comments.forEach((comment, index) => {
+          const commentItem = document.createElement("div");
+          commentItem.className = "comment-item";
+          commentItem.style.cssText = "padding: 12px; border-bottom: 1px solid #e5e7eb; margin-bottom: 8px; background: #ffffff; border-radius: 8px;";
+
+          const contentDiv = document.createElement("div");
+          contentDiv.style.cssText = "color: #374151; font-size: 13px; line-height: 1.6; margin-bottom: 6px; word-break: break-word;";
+          contentDiv.textContent = comment.content || comment.comment || comment;
+
+          const metaDiv = document.createElement("div");
+          metaDiv.style.cssText = "font-size: 11px; color: #9ca3af; display: flex; justify-content: space-between;";
+
+          const timeText = comment.createdAt || comment.time || new Date().toLocaleString();
+          metaDiv.innerHTML = `<span>${timeText}</span>`;
+
+          commentItem.appendChild(contentDiv);
+          commentItem.appendChild(metaDiv);
+          contentContainer.appendChild(commentItem);
+        });
+      }
+
+      logPanel.appendChild(contentContainer);
+
+      const inputContainer = document.createElement("div");
+      inputContainer.className = "comment-input-container";
+      inputContainer.style.cssText = "flex-shrink: 0; padding: 12px; background: var(--secondary-color); border-top: 1px solid #e5e7eb; display: flex; gap: 8px; align-items: center;";
+
+      const input = document.createElement("input");
+      input.type = "text";
+      input.id = "comment-input";
+      input.placeholder = "说点什么呢...";
+      input.style.cssText = "flex: 1; padding: 8px 12px; border: 1px solid #d1d5db; border-radius: 6px; font-size: 13px; font-family: inherit; box-sizing: border-box; outline: none;";
+      input.onfocus = () => {
+        input.style.borderColor = "var(--primary-color)";
+      };
+      input.onblur = () => {
+        input.style.borderColor = "#d1d5db";
+      };
+
+      const submitBtn = document.createElement("button");
+      submitBtn.textContent = "发表";
+      submitBtn.style.cssText = "padding: 8px 16px; background: var(--primary-color); color: white; border: none; border-radius: 6px; font-size: 12px; font-weight: 500; cursor: pointer; white-space: nowrap; transition: all 0.2s ease;";
+      submitBtn.onmouseenter = () => {
+        submitBtn.style.opacity = "0.9";
+      };
+      submitBtn.onmouseleave = () => {
+        submitBtn.style.opacity = "1";
+      };
+
+      submitBtn.onclick = async () => {
+        const commentText = input.value.trim();
+        if (!commentText) {
+          alert("请输入评论内容");
+          return;
+        }
+
+        submitBtn.disabled = true;
+        submitBtn.textContent = "提交中...";
+
+        const result = await this.submitCompanyComment(companyName, commentText);
+
+        if (result.success) {
+          alert("评论提交成功！");
+          input.value = "";
+          await this.loadAndDisplayComments();
+        } else {
+          alert(result.message || "评论提交失败");
+        }
+
+        submitBtn.disabled = false;
+        submitBtn.textContent = "发表";
+      };
+
+      inputContainer.appendChild(input);
+      inputContainer.appendChild(submitBtn);
+      logPanel.appendChild(inputContainer);
+
+      contentContainer.scrollTop = contentContainer.scrollHeight;
+    },
+
+    async loadAndDisplayComments() {
+      const companyName = await this.getCurrentCompanyName();
+      state.comments.currentCompanyName = companyName;
+      state.comments.isCommentMode = true;
+
+      if (state.comments.isLoading) return;
+
+      state.comments.isLoading = true;
+      const logPanel = document.querySelector("#pro-log");
+      if (logPanel) {
+        logPanel.innerHTML = '<div style="padding: 12px; text-align: center; color: #6b7280;">加载评论中...</div>';
+      }
+
+      const result = await this.fetchCompanyComments(companyName);
+      state.comments.isLoading = false;
+
+      const comments = result.success && result.data ? result.data.records : [];
+      state.comments.commentsList = comments;
+
+      this.displayComments(comments, companyName);
+    },
   };
 
   function toggleProcess() {
     state.isRunning = !state.isRunning;
 
     if (state.isRunning) {
+      state.comments.isCommentMode = false;
+
       state.includeKeywords = elements.includeInput.value
         .trim()
         .toLowerCase()
@@ -4168,6 +4121,11 @@
       elements.controlBtn.textContent = "停止海投";
       elements.controlBtn.style.background = "#4285f4";
 
+      const logPanel = document.querySelector("#pro-log");
+      if (logPanel) {
+        logPanel.innerHTML = "";
+      }
+
       const startTime = new Date();
       Core.log(`开始自动海投，时间：${startTime.toLocaleTimeString()}`);
       Core.log(
@@ -4181,12 +4139,13 @@
       elements.controlBtn.style.background = "#4285f4";
 
       state.isRunning = false;
-
-      const stopTime = new Date();
-      Core.log(`停止自动海投，时间：${stopTime.toLocaleTimeString()}`);
-      Core.log(`本次共沟通 ${state.currentIndex} 个岗位`);
-
       state.currentIndex = 0;
+
+      if (location.pathname.includes("/jobs")) {
+        setTimeout(() => {
+          Core.loadAndDisplayComments();
+        }, 300);
+      }
     }
   }
 
@@ -4889,6 +4848,19 @@
 
   window.addEventListener("load", init);
 
+  let lastUrl = location.href;
+  new MutationObserver(() => {
+    const currentUrl = location.href;
+    if (currentUrl !== lastUrl) {
+      lastUrl = currentUrl;
+      if (UI.currentPageType === UI.PAGE_TYPES.JOB_LIST && !state.isRunning && location.pathname.includes("/jobs")) {
+        setTimeout(() => {
+          Core.loadAndDisplayComments();
+        }, 500);
+      }
+    }
+  }).observe(document, { subtree: true, childList: true });
+
   function addKeywordReplyRule() {
     if (!state.settings.keywordReplies) {
       state.settings.keywordReplies = [];
@@ -5052,23 +5024,6 @@
     );
     if (autoSendImageResumeInput) {
       autoSendImageResumeInput.checked = settings.useAutoSendImageResume;
-    }
-
-    const basicIntervalInput = document.getElementById("basic-interval-input");
-    if (basicIntervalInput) {
-      basicIntervalInput.value = settings.intervals.basic;
-    }
-
-    const operationIntervalInput = document.getElementById(
-      "operation-interval-input"
-    );
-    if (operationIntervalInput) {
-      operationIntervalInput.value = settings.intervals.operation;
-    }
-
-    const scrollSpeedInput = document.getElementById("scroll-speed-input");
-    if (scrollSpeedInput) {
-      scrollSpeedInput.value = settings.autoScrollSpeed;
     }
 
     loadKeywordReplies();
