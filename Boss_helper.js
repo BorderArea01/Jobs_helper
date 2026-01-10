@@ -3959,6 +3959,39 @@
       });
     },
 
+    displayActivationPrompt(companyName) {
+      const logPanel = document.querySelector("#pro-log");
+      if (!logPanel) return;
+
+      logPanel.innerHTML = "";
+      logPanel.style.position = "relative";
+      logPanel.style.padding = "0";
+      logPanel.style.height = "260px";
+      logPanel.style.display = "flex";
+      logPanel.style.flexDirection = "column";
+
+      const contentContainer = document.createElement("div");
+      contentContainer.className = "comment-content-container";
+      contentContainer.style.cssText = "flex: 1; overflow-y: auto; padding: 12px; scrollbar-width: thin; scrollbar-color: var(--primary-color) var(--secondary-color); display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;";
+
+      const iconDiv = document.createElement("div");
+      iconDiv.innerHTML = "🔒";
+      iconDiv.style.cssText = "font-size: 48px; margin-bottom: 16px;";
+
+      const titleDiv = document.createElement("div");
+      titleDiv.textContent = "激活解锁评论功能";
+      titleDiv.style.cssText = "font-size: 16px; font-weight: bold; color: #1f2937; margin-bottom: 8px;";
+
+      const descDiv = document.createElement("div");
+      descDiv.textContent = "查看求职者们给公司的评论，避开求职陷阱";
+      descDiv.style.cssText = "font-size: 13px; color: #6b7280; margin-bottom: 16px;";
+
+      contentContainer.appendChild(iconDiv);
+      contentContainer.appendChild(titleDiv);
+      contentContainer.appendChild(descDiv);
+      logPanel.appendChild(contentContainer);
+    },
+
     displayComments(comments, companyName) {
       const logPanel = document.querySelector("#pro-log");
       if (!logPanel) return;
@@ -3995,7 +4028,7 @@
         const noCommentsItem = document.createElement("div");
         noCommentsItem.className = "comment-item";
         noCommentsItem.style.cssText = "padding: 12px; border-bottom: 1px solid #e5e7eb; color: #6b7280; text-align: center;";
-        noCommentsItem.textContent = "还没有评论哦，来说说你的求职体验吧！";
+        noCommentsItem.textContent = "这家公司还没有评论哦，来评论一下吧！";
         contentContainer.appendChild(noCommentsItem);
       } else {
         comments.forEach((comment, index) => {
@@ -4089,6 +4122,12 @@
       const logPanel = document.querySelector("#pro-log");
       if (logPanel) {
         logPanel.innerHTML = '<div style="padding: 12px; text-align: center; color: #6b7280;">加载评论中...</div>';
+      }
+
+      if (!state.activation.isActivated) {
+        state.comments.isLoading = false;
+        this.displayActivationPrompt(companyName);
+        return;
       }
 
       const result = await this.fetchCompanyComments(companyName);
