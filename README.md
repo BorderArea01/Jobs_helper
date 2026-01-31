@@ -71,20 +71,19 @@ BOSS海投助手架构 (单文件模块化设计)
 | **核心语言**   | JavaScript (ES6+)             | ES2015+  |
 | **脚本引擎**   | Tampermonkey / ScriptCat      | 8.15+    |
 | **浏览器支持** | Chrome, Firefox, Edge（推荐） | 最新版   |
+| **AI 集成**    | 讯飞星火 API / OpenAI API     | -        |
+| **数据存储**   | localStorage                  | -        |
+| **外部依赖**   | crypto-js (加密库)            | 4.1.1+   |
+| **构建工具**   | 原生 JS，无需构建             | -        |
+| **UI 框架**    | 原生 DOM 操作                 | -        |
 
 [![JavaScript](https://img.shields.io/badge/JavaScript-ES6+-yellow?style=flat-square&logo=javascript)](https://developer.mozilla.org/en-US/docs/Web/JavaScript) [![Tampermonkey](https://img.shields.io/badge/Tampermonkey-8.15+-green?style=flat-square&logo=tampermonkey)](https://www.tampermonkey.net/) [![Chrome](https://img.shields.io/badge/Chrome-88+-blue?style=flat-square&logo=google-chrome)](https://www.google.com/chrome/) [![Firefox](https://img.shields.io/badge/Firefox-85+-orange?style=flat-square&logo=firefox-browser)](https://www.mozilla.org/firefox/)
-| **AI 集成** | 讯飞星火 API / OpenAI API | - |
-| **数据存储** | localStorage | - |
-| **外部依赖** | crypto-js (加密库) | 4.1.1+ |
-| **构建工具** | 原生 JS，无需构建 | - |
-| **UI 框架** | 原生 DOM 操作 | - |
 
 ## 安装指南
 
 ### 前置要求
 
 1. **浏览器扩展** - 安装以下任一脚本管理器：
-
    - [Tampermonkey](https://www.tampermonkey.net/) (推荐)
    - [ScriptCat（脚本猫）](https://scriptcat.org/)
 
@@ -341,13 +340,11 @@ git clone https://github.com/YangShengzhou03/Jobs_helper.git
 ### 常见问题
 
 1. **脚本不生效**
-
    - 检查 Tampermonkey 是否启用
    - 刷新 BOSS 直聘页面
    - 检查浏览器控制台错误信息
 
 2. **AI 回复失败**
-
    - 检查 API 密钥配置
    - 确认网络连接正常
    - 查看每日使用限额
@@ -356,6 +353,16 @@ git clone https://github.com/YangShengzhou03/Jobs_helper.git
    - BOSS 直聘页面结构更新
    - 等待脚本版本更新
 
+4. **投递速度过慢**
+   - 检查网络连接质量
+   - 调整操作间隔时间
+   - 关闭其他占用资源的标签页
+
+5. **重复投递问题**
+   - 清除本地存储记录
+   - 检查防重复机制是否启用
+   - 查看已投递记录列表
+
 ### 提交 Issue
 
 请通过以下方式反馈问题：
@@ -363,6 +370,27 @@ git clone https://github.com/YangShengzhou03/Jobs_helper.git
 1. **GitHub Issues**: [提交新 Issue](https://github.com/YangShengzhou03/Jobs_helper/issues/new)
 2. **问题模板**: 使用提供的 issue 模板
 3. **必要信息**: 包括浏览器版本、错误日志、复现步骤
+
+## 关于作者
+
+### 开发者简介
+
+杨圣洲，籍贯吉安县，2022 年参加江西省职教高考（三校生），以 559 分获得全省第一名，考入江西科技师范大学信息管理与信息系统专业。
+
+### 技术背景
+
+大学期间，系统学习 Linux、Docker、K8S 等 DevOps 与运维相关技术，专注于 Windows 桌面工具、自动化解决方案及企业级系统的研发与落地，开发了多款不同场景的项目。
+
+### 代表项目
+
+| 项目名称                     | 技术栈                                      | 项目描述                                                                                                                        |
+| ---------------------------- | ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| **Jobs_helper（海投助手）**  | JavaScript + Tampermonkey                   | 浏览器脚本插件，聚焦 Boss 直聘平台，具备自动化简历投递、AI 智能回复 HR 消息等功能                                               |
+| **LeafSort（轻羽媒体整理）** | 深度学习 + 多线程                           | 融合深度学习算法与多线程处理能力，可对海量照片与视频进行整理、归类及去重，通过微软应用商店、联想应用商店分发，适配 Windows 系统 |
+| **LeafPan**                  | Vue 3 + Spring Boot 3                       | 基于现代技术栈构建，为企业级文件管理平台                                                                                        |
+| **LeafBoss**                 | Spring Boot 3 + Vue3 + Element Plus + MySQL | 专注于卡密全生命周期管理与安全验证服务                                                                                          |
+| **Lucky_SMS**                | Vue 3 + Spring Boot                         | 教育类开源系统，具备多角色权限控制，适用于毕业设计、商业应用及教育管理场景，后续更新了用户信息脱敏功能                          |
+| **HiTutor 好会帮**           | Flutter + Spring Boot                       | 家教信息对接共享平台，为学生和家教老师提供免费、公平、透明的信息对接服务                                                        |
 
 ## 支持与联系
 
@@ -395,6 +423,6 @@ git clone https://github.com/YangShengzhou03/Jobs_helper.git
 
 ---
 
-> _最后更新: 2025 年 10 月_  
+> _最后更新: 2026 年 1 月_  
 > _由 Yangshengzhou 开发和维护_  
 > _你从不是孤身一人，我们与你共御就业寒冬，愿你能找到心仪的工作。_
