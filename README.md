@@ -2,7 +2,7 @@
 
 # BOSS 海投助手 (BOSS Helper)
 
-<img src="https://gitee.com/Yangshengzhou/jobs_helper/raw/Boss/assets/icon.png" alt="BOSS海投助手图标" />
+<img src="https://gitee.com/Yangshengzhou/jobs_helper/raw/Boss/assets/icon.png" alt="BOSS海投助手图标" width="120" />
 
 [![AGPL-3.0 License](https://img.shields.io/badge/License-AGPL_v3-blue.svg?style=for-the-badge&logo=gnu)](https://www.gnu.org/licenses/agpl-3.0) [![GitHub Stars](https://img.shields.io/github/stars/YangShengzhou03/Jobs_helper?style=for-the-badge&logo=github)](https://github.com/YangShengzhou03/Jobs_helper) [![GitHub Forks](https://img.shields.io/github/forks/YangShengzhou03/Jobs_helper?style=for-the-badge&logo=github)](https://github.com/YangShengzhou03/Jobs_helper) [![GitHub Issues](https://img.shields.io/github/issues/YangShengzhou03/Jobs_helper?style=for-the-badge&logo=github)](https://github.com/YangShengzhou03/Jobs_helper/issues) [![GitHub Pull Requests](https://img.shields.io/github/issues-pr/YangShengzhou03/Jobs_helper?style=for-the-badge&logo=github)](https://github.com/YangShengzhou03/Jobs_helper/pulls) [![Last Commit](https://img.shields.io/github/last-commit/YangShengzhou03/Jobs_helper?style=for-the-badge&logo=git)](https://github.com/YangShengzhou03/Jobs_helper)
 
@@ -49,10 +49,6 @@
 比如说，你可以设置只投递"北京"地区、"前端开发"岗位、"3天内活跃"的 HR，这样投递过去，HR 回复的概率会高很多。
 
 **AI 智能回复**：当 HR 回复你的消息时，你可以让 AI 帮你生成回复。AI 会根据 HR 的问题，结合你的简历信息，生成自然、专业的回复内容，帮你快速应对各种面试场景。
-
-<div align="center">
-<img src="https://gitee.com/Yangshengzhou/jobs_helper/raw/Boss/assets/ai-chat-panel.png" alt="AI智能聊天面板" width="800" />
-</div>
 
 有时候 HR 问的问题比较复杂，自己想半天也想不到怎么回答。这时候 AI 就派上用场了，它能给你提供一些思路，你再根据自己的情况修改一下，回复的质量会高很多。
 
