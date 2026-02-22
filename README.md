@@ -2,7 +2,7 @@
 
 # BOSS 海投助手 (BOSS Helper)
 
-<img src="https://gitee.com/Yangshengzhou/jobs_helper/raw/Boss/%E9%A2%84%E8%A7%88%E5%9B%BE/icon.png" alt="BOSS海投助手图标" width="120" />
+<img src="https://gitee.com/Yangshengzhou/jobs_helper/raw/Boss/assets/icon.png" alt="BOSS海投助手图标" />
 
 [![AGPL-3.0 License](https://img.shields.io/badge/License-AGPL_v3-blue.svg?style=for-the-badge&logo=gnu)](https://www.gnu.org/licenses/agpl-3.0) [![GitHub Stars](https://img.shields.io/github/stars/YangShengzhou03/Jobs_helper?style=for-the-badge&logo=github)](https://github.com/YangShengzhou03/Jobs_helper) [![GitHub Forks](https://img.shields.io/github/forks/YangShengzhou03/Jobs_helper?style=for-the-badge&logo=github)](https://github.com/YangShengzhou03/Jobs_helper) [![GitHub Issues](https://img.shields.io/github/issues/YangShengzhou03/Jobs_helper?style=for-the-badge&logo=github)](https://github.com/YangShengzhou03/Jobs_helper/issues) [![GitHub Pull Requests](https://img.shields.io/github/issues-pr/YangShengzhou03/Jobs_helper?style=for-the-badge&logo=github)](https://github.com/YangShengzhou03/Jobs_helper/pulls) [![Last Commit](https://img.shields.io/github/last-commit/YangShengzhou03/Jobs_helper?style=for-the-badge&logo=git)](https://github.com/YangShengzhou03/Jobs_helper)
 
@@ -32,14 +32,14 @@
 
 ## 它能帮你做什么？
 
-<div align="center">
-<img src="https://gitee.com/Yangshengzhou/jobs_helper/raw/Boss/%E9%A2%84%E8%A7%88%E5%9B%BE/promo-banner.png" alt="BOSS海投助手宣传图" width="800" />
-</div>
-
 **自动批量投递**：你只需要设置好筛选条件，比如职位关键词、工作地点、薪资范围，脚本就会自动扫描页面上的所有职位，挨个点进去，点击"立即沟通"，发送你的自我介绍。你不用一个个点，不用复制粘贴，脚本会帮你搞定。
 
 <div align="center">
-<img src="https://gitee.com/Yangshengzhou/jobs_helper/raw/Boss/%E9%A2%84%E8%A7%88%E5%9B%BE/auto-communication-panel.png" alt="自动沟通面板" width="800" />
+<img src="https://gitee.com/Yangshengzhou/jobs_helper/raw/Boss/assets/promo-banner.png" alt="BOSS海投助手宣传图" />
+</div>
+
+<div align="center">
+<img src="https://gitee.com/Yangshengzhou/jobs_helper/raw/Boss/assets/auto-communication-panel.png" alt="自动沟通面板" />
 </div>
 
 我之前手动投递的时候，一天最多投 50 个就累得不行了。用了这个脚本之后，轻轻松松就能投 100 多个，而且还能保证每个都投到位，不会漏掉。
@@ -51,7 +51,7 @@
 **AI 智能回复**：当 HR 回复你的消息时，你可以让 AI 帮你生成回复。AI 会根据 HR 的问题，结合你的简历信息，生成自然、专业的回复内容，帮你快速应对各种面试场景。
 
 <div align="center">
-<img src="https://gitee.com/Yangshengzhou/jobs_helper/raw/Boss/%E9%A2%84%E8%A7%88%E5%9B%BE/ai-chat-panel.png" alt="AI智能聊天面板" width="800" />
+<img src="https://gitee.com/Yangshengzhou/jobs_helper/raw/Boss/assets/ai-chat-panel.png" alt="AI智能聊天面板" width="800" />
 </div>
 
 有时候 HR 问的问题比较复杂，自己想半天也想不到怎么回答。这时候 AI 就派上用场了，它能给你提供一些思路，你再根据自己的情况修改一下，回复的质量会高很多。
@@ -59,7 +59,7 @@
 **可视化控制面板**：脚本运行的时候，你可以在页面上看到一个控制面板，实时查看处理进度、统计信息、操作日志。你可以随时暂停、继续，或者调整筛选条件，整个过程都是透明的。
 
 <div align="center">
-<img src="https://gitee.com/Yangshengzhou/jobs_helper/raw/Boss/%E9%A2%84%E8%A7%88%E5%9B%BE/image-promo.png" alt="控制面板预览" width="800" />
+<img src="https://gitee.com/Yangshengzhou/jobs_helper/raw/Boss/assets/image-promo.png" alt="控制面板预览" width="800" />
 </div>
 
 这个控制面板我设计得很直观，你一眼就能看到脚本在干什么，处理了多少个，成功了多少个，失败了多少个。如果觉得投递太快了，随时可以暂停；如果发现筛选条件不对，也可以随时调整。

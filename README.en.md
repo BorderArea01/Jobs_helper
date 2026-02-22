@@ -1,6 +1,8 @@
 <div align="center">
 
-# BOSS Job Application Assistant (BOSS Helper)
+# BOSS 海投助手 (BOSS Helper)
+
+<img src="https://gitee.com/Yangshengzhou/jobs_helper/raw/Boss/assets/icon.png" alt="BOSS海投助手图标" />
 
 [![AGPL-3.0 License](https://img.shields.io/badge/License-AGPL_v3-blue.svg?style=for-the-badge&logo=gnu)](https://www.gnu.org/licenses/agpl-3.0) [![GitHub Stars](https://img.shields.io/github/stars/YangShengzhou03/Jobs_helper?style=for-the-badge&logo=github)](https://github.com/YangShengzhou03/Jobs_helper) [![GitHub Forks](https://img.shields.io/github/forks/YangShengzhou03/Jobs_helper?style=for-the-badge&logo=github)](https://github.com/YangShengzhou03/Jobs_helper) [![GitHub Issues](https://img.shields.io/github/issues/YangShengzhou03/Jobs_helper?style=for-the-badge&logo=github)](https://github.com/YangShengzhou03/Jobs_helper/issues) [![GitHub Pull Requests](https://img.shields.io/github/issues-pr/YangShengzhou03/Jobs_helper?style=for-the-badge&logo=github)](https://github.com/YangShengzhou03/Jobs_helper/pulls) [![Last Commit](https://img.shields.io/github/last-commit/YangShengzhou03/Jobs_helper?style=for-the-badge&logo=git)](https://github.com/YangShengzhou03/Jobs_helper)
 
@@ -10,7 +12,7 @@
 
 <div align="center">
 
-**If this project has helped you, please give it a Star to support me!**
+**如果这个项目帮助到了您，请给个 Star 支持我一下！**
 
 [![Star History Chart](https://api.star-history.com/svg?repos=YangShengzhou03/Jobs_helper&type=Date)](https://star-history.com/#YangShengzhou03/Jobs_helper&Date)
 
@@ -18,346 +20,594 @@
 
 ---
 
-## Why Use This Tool?
+## 为什么要用这个工具？
 
-Job hunting is truly exhausting. Every day, you browse job listings on BOSS Zhipin, submit resumes, and wait for responses. Repeating these operations over and over can really drive you crazy over time. My motivation for writing this tool is simple: let these mechanical tasks be handled by scripts, so you can devote more time and energy to more important things like preparing for interviews and improving yourself.
+找工作真的很累，每天在 BOSS 直聘上刷职位、投简历、等回复，一遍又一遍地重复这些操作，时间长了真的会让人崩溃。我写这个工具的初衷很简单：让这些机械化的工作交给脚本去做，把更多的时间和精力留给准备面试、提升自己这些更重要的事情。
 
-This tool is not some kind of black magic technology. It's simply a browser script that helps you automatically click, filter, and reply. It can do things that you can do yourself, but it does them faster, more accurately, and without getting tired.
+这个工具不是什么黑科技，就是一个帮你自动点击、自动筛选、自动回复的浏览器脚本。它能帮你做的事情，你自己也能做，只是它会做得更快、更准确，而且不会累。
 
-When I was job hunting myself, I tried manual applications. I spent several hours a day on BOSS Zhipin, submitted hundreds of resumes, but the response rate was less than 10%. Later, I wrote this script. I only needed to spend a few minutes configuring it each day, and let the script handle the rest automatically. The response rate actually improved significantly.
+我自己找工作的时候也试过手动投递，每天花几个小时在 BOSS 直聘上，投了几百份简历，回复率却不到 10%。后来我写了这个脚本，每天只需要花几分钟配置一下，剩下的交给脚本自动处理，回复率反而提高了不少。
 
-So this tool is not meant to replace you, but to assist you, allowing you to spend your time on more valuable things.
+所以这个工具不是要取代你，而是要辅助你，让你把时间花在更有价值的事情上。
 
-## What Can It Help You Do?
+## 它能帮你做什么？
 
-**Automatic Batch Applications**: You only need to set up filter criteria, such as job keywords, location, and salary range. The script will automatically scan all positions on the page, open each one, click "Chat Now," and send your self-introduction. You don't need to click one by one or copy and paste. The script will handle it for you.
+**自动批量投递**：你只需要设置好筛选条件，比如职位关键词、工作地点、薪资范围，脚本就会自动扫描页面上的所有职位，挨个点进去，点击"立即沟通"，发送你的自我介绍。你不用一个个点，不用复制粘贴，脚本会帮你搞定。
 
-When I was applying manually, I could only submit about 50 applications a day before getting exhausted. After using this script, I can easily submit over 100 applications, and it ensures each one is submitted properly without missing any.
+<div align="center">
+<img src="https://gitee.com/Yangshengzhou/jobs_helper/raw/Boss/assets/promo-banner.png" alt="BOSS海投助手宣传图" />
+</div>
 
-**Precise Job Filtering**: Not all positions are worth applying to. The script can filter based on multiple conditions such as keywords, location, and HR online time, helping you filter out unsuitable positions or positions where HRs have been inactive for a long time, improving application effectiveness.
+<div align="center">
+<img src="https://gitee.com/Yangshengzhou/jobs_helper/raw/Boss/assets/auto-communication-panel.png" alt="自动沟通面板" />
+</div>
 
-For example, you can set it to only apply for positions in "Beijing," "Frontend Development," with HRs active "within 3 days." This way, the probability of HR responses will be much higher.
+我之前手动投递的时候，一天最多投 50 个就累得不行了。用了这个脚本之后，轻轻松松就能投 100 多个，而且还能保证每个都投到位，不会漏掉。
 
-**AI Smart Replies**: When an HR replies to your message, you can let AI help generate a response. AI will generate natural and professional reply content based on the HR's question and your resume information, helping you quickly respond to various interview scenarios.
+**精准筛选岗位**：不是所有岗位都值得投递。脚本可以根据关键词、地区、HR 在线时间等多个条件来筛选，帮你过滤掉那些不合适的或者 HR 长期不在线的岗位，提高投递的有效性。
 
-Sometimes HRs ask complex questions, and you might struggle to think of how to answer. This is when AI comes in handy. It can provide you with some ideas, and you can modify them based on your situation, resulting in higher quality responses.
+比如说，你可以设置只投递"北京"地区、"前端开发"岗位、"3天内活跃"的 HR，这样投递过去，HR 回复的概率会高很多。
 
-**Visual Control Panel**: When the script is running, you can see a control panel on the page that displays real-time processing progress, statistical information, and operation logs. You can pause, continue, or adjust filter conditions at any time. The entire process is transparent.
+**AI 智能回复**：当 HR 回复你的消息时，你可以让 AI 帮你生成回复。AI 会根据 HR 的问题，结合你的简历信息，生成自然、专业的回复内容，帮你快速应对各种面试场景。
 
-I designed this control panel to be very intuitive. You can see at a glance what the script is doing, how many have been processed, how many succeeded, and how many failed. If you feel it's applying too fast, you can pause at any time. If you find the filter conditions are incorrect, you can also adjust them at any time.
+<div align="center">
+<img src="https://gitee.com/Yangshengzhou/jobs_helper/raw/Boss/assets/ai-chat-panel.png" alt="AI智能聊天面板" width="800" />
+</div>
 
-**Anti-Duplication Mechanism**: The script records the positions you've already applied to and the HRs you've contacted. When it runs again, it will automatically skip them, avoiding duplicate applications and saving your quota.
+有时候 HR 问的问题比较复杂，自己想半天也想不到怎么回答。这时候 AI 就派上用场了，它能给你提供一些思路，你再根据自己的情况修改一下，回复的质量会高很多。
 
-BOSS Zhipin has a daily limit on the number of applications. Applying to the same position repeatedly is a waste of quota. This feature automatically records the positions you've applied to and automatically skips them when running again, so you can use your quota on more new positions.
+**可视化控制面板**：脚本运行的时候，你可以在页面上看到一个控制面板，实时查看处理进度、统计信息、操作日志。你可以随时暂停、继续，或者调整筛选条件，整个过程都是透明的。
 
-## Technical Architecture
+<div align="center">
+<img src="https://gitee.com/Yangshengzhou/jobs_helper/raw/Boss/assets/image-promo.png" alt="控制面板预览" width="800" />
+</div>
 
-This script adopts a single-file modular design, with all functions encapsulated in one JS file for easy installation and management. The overall architecture is divided into several core modules:
+这个控制面板我设计得很直观，你一眼就能看到脚本在干什么，处理了多少个，成功了多少个，失败了多少个。如果觉得投递太快了，随时可以暂停；如果发现筛选条件不对，也可以随时调整。
+
+**防重复机制**：脚本会记录你已经投递过的岗位和联系过的 HR，下次运行的时候会自动跳过，避免重复投递，节省你的配额。
+
+BOSS 直聘每天有投递次数限制，重复投递同一个岗位就是浪费配额。这个功能会自动记录你投递过的岗位，下次运行的时候会自动跳过，这样你就可以把配额用在更多新的岗位上。
+
+## 技术架构
+
+这个脚本采用单文件模块化设计，所有功能都封装在一个 JS 文件里，方便安装和管理。整体架构分为几个核心模块：
 
 ```
-BOSS Job Application Assistant Architecture (Single-file Modular Design)
-├── Core Classes
-│   ├── StorageManager - Storage Management
-│   ├── StatePersistence - State Persistence
-│   ├── HRInteractionManager - HR Interaction Management
-│   ├── Core - Core Business Logic
-│   └── UI - User Interface Management
-├── UI Components
-│   ├── Control Panel System
-│   ├── Theme Management System
-│   ├── Interaction Feedback Components
-│   └── Draggable Panel
-├── Data Management
-│   ├── Local Storage Management
-│   ├── Session State Maintenance
-│   ├── Configuration Persistence
-│   └── History Record Management
-├── Utility Functions
-│   ├── DOM Operation Tools
-│   ├── Async Processing Tools
-│   ├── Error Handling System
-│   └── Smart Matching Algorithms
-└── Configuration Management
-    ├── Runtime Configuration
-    ├── Selector Configuration
-    ├── Delay Configuration
-    └── Constant Definitions
+BOSS海投助手架构 (单文件模块化设计)
+├── 核心功能类 (Core Classes)
+│   ├── StorageManager - 存储管理
+│   ├── StatePersistence - 状态持久化
+│   ├── HRInteractionManager - HR交互管理
+│   ├── Core - 核心业务逻辑
+│   └── UI - 用户界面管理
+├── UI组件 (UI Components)
+│   ├── 控制面板系统
+│   ├── 主题管理系统
+│   ├── 交互反馈组件
+│   └── 可拖拽面板
+├── 数据管理 (Data Management)
+│   ├── 本地存储管理
+│   ├── 会话状态维护
+│   ├── 配置持久化
+│   └── 历史记录管理
+├── 工具函数 (Utility Functions)
+│   ├── DOM操作工具
+│   ├── 异步处理工具
+│   ├── 错误处理系统
+│   └── 智能匹配算法
+└── 配置管理 (Configuration)
+    ├── 运行时配置
+    ├── 选择器配置
+    ├── 延迟配置
+    └── 常量定义
 ```
 
-### Tech Stack
+### 技术栈
 
-| Technology Area | Specific Technology          | Version Requirement |
-| --------------- | ---------------------------- | ------------------- |
-| **Core Language**   | JavaScript (ES6+)             | ES2015+             |
-| **Script Engine**   | Tampermonkey / ScriptCat      | 8.15+               |
-| **Browser Support** | Chrome, Firefox, Edge (Recommended) | Latest Version      |
-| **AI Integration**    | iFlytek Spark API / OpenAI API     | -                   |
-| **Data Storage**   | localStorage                  | -                   |
-| **External Dependencies**   | crypto-js (Encryption Library)            | 4.1.1+              |
-| **Build Tools**   | Native JS, No Build Required             | -                   |
-| **UI Framework**    | Native DOM Operations                 | -                   |
+| 技术领域       | 具体技术                      | 版本要求 |
+| -------------- | ----------------------------- | -------- |
+| **核心语言**   | JavaScript (ES6+)             | ES2015+  |
+| **脚本引擎**   | Tampermonkey / ScriptCat      | 8.15+    |
+| **浏览器支持** | Chrome, Firefox, Edge（推荐） | 最新版   |
+| **AI 集成**    | 讯飞星火 API / OpenAI API     | -        |
+| **数据存储**   | localStorage                  | -        |
+| **外部依赖**   | crypto-js (加密库)            | 4.1.1+   |
+| **构建工具**   | 原生 JS，无需构建             | -        |
+| **UI 框架**    | 原生 DOM 操作                 | -        |
 
 [![JavaScript](https://img.shields.io/badge/JavaScript-ES6+-yellow?style=flat-square&logo=javascript)](https://developer.mozilla.org/en-US/docs/Web/JavaScript) [![Tampermonkey](https://img.shields.io/badge/Tampermonkey-8.15+-green?style=flat-square&logo=tampermonkey)](https://www.tampermonkey.net/) [![Chrome](https://img.shields.io/badge/Chrome-88+-blue?style=flat-square&logo=google-chrome)](https://www.google.com/chrome/) [![Firefox](https://img.shields.io/badge/Firefox-85+-orange?style=flat-square&logo=firefox-browser)](https://www.mozilla.org/firefox/)
 
-## How to Install?
+## 怎么安装？
 
-### Step 1: Install Browser Extension
+### 第一步：安装浏览器扩展
 
-This script needs to run on a script manager like Tampermonkey or ScriptCat. I recommend using Tampermonkey as it's more stable and has more complete features.
+这个脚本需要运行在 Tampermonkey 或 ScriptCat 这样的脚本管理器上。我推荐使用 Tampermonkey，它比较稳定，功能也比较完善。
 
-- [Tampermonkey Official Website](https://www.tampermonkey.net/) - Click to download and install
-- Or use [ScriptCat](https://scriptcat.org/) - Also a good choice
+- [Tampermonkey 官网](https://www.tampermonkey.net/) - 点击下载安装
+- 或者使用 [ScriptCat（脚本猫）](https://scriptcat.org/) - 也是不错的选择
 
-For browsers, Chrome, Firefox, and Edge are all fine. I recommend using the latest version for better compatibility. Safari can also work but may require additional configuration.
+浏览器方面，Chrome、Firefox、Edge 都可以，建议使用最新版本，兼容性会更好。Safari 也可以，但可能需要额外配置。
 
-### Step 2: Install Script
+### 第二步：安装脚本
 
-There are two installation methods, depending on your preference.
+有两种安装方式，看你喜欢哪一种。
 
-**Method 1: One-Click Installation (Simplest)**
+**方法一：一键安装（最简单）**
 
-Click this link directly, and the browser will automatically open the Tampermonkey installation page. Click the "Install" button:
+直接点击这个链接，浏览器会自动打开 Tampermonkey 的安装页面，点击"安装"按钮就可以了：
 
-[![Install Script](https://img.shields.io/badge/Install-Script-green?style=for-the-badge)](https://raw.githubusercontent.com/YangShengzhou03/Jobs_helper/refs/heads/Boss/Boss_helper.js)
+[![安装脚本](https://img.shields.io/badge/Install-Script-green?style=for-the-badge)](https://raw.githubusercontent.com/YangShengzhou03/Jobs_helper/refs/heads/Boss/Boss_helper.js)
 
-**Method 2: Manual Installation (For Those Who Like to Tinker)**
+**方法二：手动安装（适合喜欢折腾的）**
 
-1. Open the project's GitHub page: https://github.com/YangShengzhou03/Jobs_helper
-2. Find the `Boss_helper.js` file and download it
-3. Open Tampermonkey and click "Add New Script"
-4. Copy and paste the downloaded file content
-5. Press Ctrl+S to save
-6. Refresh the BOSS Zhipin page, and the script will run automatically
+1. 打开项目的 GitHub 页面：https://github.com/YangShengzhou03/Jobs_helper
+2. 找到 `Boss_helper.js` 文件，下载下来
+3. 打开 Tampermonkey，点击"添加新脚本"
+4. 把下载的文件内容复制粘贴进去
+5. 按 Ctrl+S 保存
+6. 刷新 BOSS 直聘页面，脚本就会自动运行了
 
-## How to Use?
+## 怎么使用？
 
-### Step 1: Log in to BOSS Zhipin
+### 第一步：登录 BOSS 直聘
 
-This script requires you to be logged in to BOSS Zhipin to use it, so first ensure your account is logged in. If you don't have an account yet, you need to register one first.
+这个脚本需要你在 BOSS 直聘上已经登录才能使用，所以先确保你的账号是登录状态。如果你还没有账号，需要先注册一个。
 
-### Step 2: Configure Common Phrases
+### 第二步：配置常用语
 
-The script will automatically send a greeting message when applying. You need to set this message up first. This message is very important because it's the first thing HRs see, so write it carefully.
+脚本在投递的时候会自动发送一条打招呼消息，你需要先把这个消息设置好。这条消息很重要，HR 第一眼看到的就是它，所以要认真写。
 
-1. Open the [Common Phrases Settings Page](https://www.zhipin.com/web/geek/notify-set?ka=notify-set)
-2. Change the first common phrase to your self-introduction
-3. For example: "Hello, I'm Zhang San. I have 3 years of frontend development experience, familiar with Vue, React, TypeScript and other tech stacks. I've worked on multiple large-scale projects and am very interested in this position at your company. I hope to have the opportunity to communicate further."
-4. Remember to save
+1. 打开 [常用语设置页面](https://www.zhipin.com/web/geek/notify-set?ka=notify-set)
+2. 把第一条常用语改成你的自我介绍
+3. 比如："您好，我是张三，有3年前端开发经验，熟悉 Vue、React、TypeScript 等技术栈，做过多个大型项目，对贵公司的这个职位很感兴趣，希望能有机会进一步沟通。"
+4. 记得保存
 
-I suggest highlighting your core strengths in your self-introduction, such as work experience, tech stack, project experience, etc., so HRs can see your highlights at a glance.
+我建议你在自我介绍里突出你的核心优势，比如工作经验、技术栈、项目经验等，这样 HR 一眼就能看到你的亮点。
 
-### Step 3: Enable Greeting Function
+### 第三步：启用招呼语功能
 
-This is really important. If not enabled, the script cannot automatically send messages, and applications will be wasted.
+这个真的很重要，不启用的话脚本没法自动发送消息，投递就白投了。
 
-1. Open the [Greeting Settings Page](https://www.zhipin.com/web/geek/notify-set?type=greetSet)
-2. Ensure the "Greeting" function is enabled
-3. Choose to use common phrases as the greeting content
+1. 打开 [打招呼设置页面](https://www.zhipin.com/web/geek/notify-set?type=greetSet)
+2. 确保"打招呼"功能是开启状态
+3. 选择使用常用语作为打招呼内容
 
-### Step 4: Open Job List Page
+### 第四步：打开职位列表页
 
-The script supports two pages, corresponding to different functions:
+脚本支持两个页面，分别对应不同的功能：
 
-- **Job List Page**: https://www.zhipin.com/web/geek/jobs - This is the main page for automatic applications, where the script will scan positions and automatically apply
-- **Chat Page**: https://www.zhipin.com/web/geek/chat - This is the main page for AI replies. When an HR replies to you, the script will help generate replies here
+- **职位列表页**：https://www.zhipin.com/web/geek/jobs - 这里是自动投递的主要页面，脚本会在这里扫描职位并自动投递
+- **聊天对话页**：https://www.zhipin.com/web/geek/chat - 这里是 AI 回复的主要页面，当 HR 回复你的时候，脚本会在这里帮你生成回复
 
-### Step 5: Configure Filter Conditions
+### 第五步：配置筛选条件
 
-After opening the job list page, a control panel will appear on the page. Here you can set filter conditions that determine which positions the script will apply to.
+打开职位列表页后，页面上会出现一个控制面板。在这里你可以设置筛选条件，这些条件决定了脚本会投递哪些岗位。
 
-- **Job Keywords**: For example, "Frontend," "Java," "Python." Separate multiple keywords with commas. I recommend setting 3-5 related keywords for broader coverage.
-- **Location**: For example, "Beijing," "Hangzhou," "Shenzhen." If you're looking for jobs in multiple cities, you can separate them with commas, but I recommend applying to only one city at a time for better results.
-- **Salary Range**: Set the minimum salary requirement, such as "15k" or "20k." Determine this based on your experience and market conditions. Don't set it too high or too low.
-- **Company Type**: For example, only apply to internet companies, state-owned enterprises, etc. If you have preferences, you can set them here.
-- **HR Online Time**: I recommend setting it to "within 3 days" to greatly improve response rates.
+- **职位关键词**：比如"前端"、"Java"、"Python"，多个关键词用逗号分隔。建议设置 3-5 个相关关键词，这样覆盖面会广一些。
+- **工作地点**：比如"北京"、"杭州"、"深圳"。如果你在多个城市找工作，可以用逗号分隔，但我建议一次只投一个城市，这样效果更好。
+- **薪资范围**：设置最低薪资要求，比如"15k"、"20k"。根据你的经验和市场行情来定，不要设置得太高或太低。
+- **公司类型**：比如只投递互联网公司、国企等。如果你有偏好，可以在这里设置。
+- **HR 在线时间**：建议设置为"3天内"，这样能大大提高回复率。
 
-### Step 6: Start Applying
+### 第六步：开始投递
 
-Click the "Start Application" button on the control panel, and the script will start working. It will automatically complete the following steps:
+点击控制面板上的"开始投递"按钮，脚本就会开始工作了。它会自动完成以下步骤：
 
-1. **Automatically scroll the page to load all positions** - The script will automatically scroll the page to load all positions
-2. **Filter out unsuitable positions based on your set filter conditions** - Positions that don't meet keyword, location, salary, and other conditions will be skipped
-3. **Open job detail pages one by one** - The script will open job detail pages one by one to view detailed information
-4. **Click the "Chat Now" button** - Find and click the "Chat Now" button
-5. **Automatically send your preset self-introduction message** - Send the common phrase you set up earlier
-6. **Record operations in the log** - Each operation will be recorded in the log for your review
+1. **自动滚动页面，加载所有职位** - 脚本会自动滚动页面，把所有职位都加载出来
+2. **根据你设置的筛选条件，过滤掉不合适的岗位** - 不符合关键词、地点、薪资等条件的岗位会被跳过
+3. **逐个打开职位详情页** - 脚本会逐个打开职位详情页，查看详细信息
+4. **点击"立即沟通"按钮** - 找到"立即沟通"按钮并点击
+5. **自动发送你预设的自我介绍消息** - 发送你之前设置好的常用语
+6. **把操作记录到日志里** - 每一步操作都会记录在日志里，方便你查看
 
-You don't need to worry about anything during this process. The script will handle everything automatically. You can see real-time progress and statistical information on the control panel, including processed count, successful application count, skipped count, error count, etc.
+整个过程你不用管，脚本会自动完成。你可以在控制面板上看到实时进度和统计信息，包括已处理数量、成功投递数量、跳过数量、错误数量等。
 
-If you want to pause midway, click the "Pause Application" button. To continue, click "Continue Application."
+如果中途想暂停，点击"暂停投递"按钮就可以了。想继续的话，再点击"继续投递"。
 
-### Step 7: View Results
+### 第七步：查看结果
 
-After completing applications, you can view application results on the BOSS Zhipin "Chat" page. If an HR replies, you can reply manually or use the AI smart reply feature.
+投递完成后，你可以在 BOSS 直聘的"沟通"页面查看投递结果。如果有 HR 回复，你可以手动回复，也可以使用 AI 智能回复功能。
 
-I recommend checking application results daily to see which HRs have replied and which haven't. If the response rate for a certain keyword or region is particularly low, you can adjust the filter conditions next time.
+建议你每天查看一下投递结果，看看哪些 HR 回复了，哪些没有回复。如果某个关键词或者某个地区的回复率特别低，下次可以调整一下筛选条件。
 
-## Usage Tips and Precautions
+## 使用建议和注意事项
 
-### About HR Online Time Filtering
+### 关于 HR 在线时间的筛选
 
-This feature is really super important. Remember to enable it! BOSS Zhipin displays the HR's last active time. You can set it to only apply to HRs who have been active within the last three days.
+这个功能真的超级重要，一定要记得开启！BOSS 直聘会显示 HR 的最后活跃时间，你可以设置只投递那些最近三天内活跃的 HR。
 
-I learned this the hard way. I applied to HRs who were last active six months ago, and as you can imagine, either the HR had already left the company or the position had already been filled. Applying was like sending a message into a void. Rather than wasting your precious quota, it's better to save opportunities for HRs who are still recently active.
+我之前吃过亏，看到半年前才活跃过的 HR 也投了，结果可想而知，要么 HR 早就离职了，要么这个职位早就招满了，投过去就是石沉大海。与其浪费宝贵的配额，不如把机会留给那些最近还在活跃的 HR。
 
-Find the "HR Online Time Filter" option on the control panel. I recommend setting it to "within 3 days," and at most not exceeding "7 days." This can greatly improve application effectiveness, with response rates improving by at least 30%.
+在控制面板上找到"HR 在线时间筛选"选项，我建议设置为"3天内"，最多不要超过"7天"。这样能大大提高投递的有效性，回复率至少能提升 30%。
 
-### About Application Frequency and Quantity
+### 关于投递频率和数量
 
-BOSS Zhipin has a daily limit on the number of applications you can submit. If you apply too frequently, the system may judge it as abnormal behavior, which could affect even normal applications. So don't be greedy. I recommend applying no more than 150 per day.
+BOSS 直聘对每天可以投递的数量是有限制的，而且如果你投递得太频繁，系统可能会判定为异常行为，到时候可能连正常投递都受影响。所以千万不要贪多，我建议每天投递不超过 150 个。
 
-My personal experience is this:
-- **9-10 AM** - Apply once. At this time, HRs have just started work and opened BOSS Zhipin. Your messages are more likely to appear at the front
-- **2-3 PM** - Apply again. After lunch break, HRs start checking messages again
-- **7-8 PM** - You can also apply once. Some HRs also process messages in the evening
+我个人的经验是这样的：
 
-About 50 applications each time is enough. Don't apply too many at once. This ensures application quantity while not being too dense, and the system won't think you're spamming.
+- **早上 9-10 点**投一次，这个时候 HR 刚上班，打开 BOSS 直聘，你的消息容易排在前面
+- **下午 2-3 点**再投一次，午休结束，HR 又开始看消息了
+- **晚上 7-8 点**还可以投一次，有些 HR 晚上也会处理消息
 
-Also, on weekends, HRs may not be very online, so application results may be poorer. You can appropriately reduce application quantity or simply take a break.
+每次投递 50 个左右就差不多了，不要一次性投太多。这样既能保证投递数量，又不会太密集，系统也不会觉得你在刷屏。
 
-### About Setting Filter Conditions
+另外，周末的时候 HR 可能不怎么在线，投递的效果会差一些，可以适当减少投递量，或者干脆休息一下。
 
-The more precise the filter conditions, the higher the application effectiveness. When I started, I set them too broadly and ended up applying to a bunch of unsuitable positions, wasting a lot of quota. I slowly gained some experience later.
+### 关于筛选条件的设置
 
-**Job Keywords**: Be more specific. For example, "Frontend Development" is better than "Frontend," and "Java Backend Development" is more precise than "Java." If you have multiple keywords, separate them with commas, like "Frontend Development, Frontend Engineer, Web Frontend."
+筛选条件设置得越精准，投递的有效性就越高。我刚开始的时候设置得太宽泛，结果投了一大堆不合适的岗位，浪费了好多配额，后来才慢慢摸索出一些经验。
 
-**Location**: Don't be too scattered. Focusing on 1-2 cities works best. If you're looking for jobs in both Beijing and Shanghai, you can apply over two days: apply to Beijing today and Shanghai tomorrow.
+**职位关键词**：要具体一些，比如"前端开发"比"前端"更好，"Java 后端开发"比"Java"更精准。如果有多个关键词，用逗号分隔，比如"前端开发, 前端工程师, Web 前端"。
 
-**Salary Range**: Be reasonable. Don't set it too high, or there will be too few positions that meet the criteria. Don't set it too low either, or HRs might think your requirements are too low and question your ability. Determine this based on your experience and market conditions.
+**工作地点**：不要太分散，集中投递 1-2 个城市效果最好。如果你在北京和上海都找工作，可以分两天投，今天投北京的，明天投上海的。
 
-**Company Type**: You can exclude some company types you're not interested in. For example, if you don't want to work for outsourcing companies, you can exclude the keyword "outsourcing" in the filter conditions.
+**薪资范围**：要合理，不要设置得太高，不然符合条件的岗位太少；也不要设置得太低，不然投过去 HR 觉得你要求太低，反而觉得你能力不行。根据你的经验和市场行情来定。
 
-**Company Size**: If you have preferences, you can also set this. For example, only apply to companies with 100-499 people, or only apply to large companies with 500+ people.
+**公司类型**：可以排除一些你不感兴趣的公司类型，比如如果你不想去外包公司，可以在筛选条件里排除"外包"这个关键词。
 
-### About AI Reply Feature
+**公司规模**：如果你有偏好，也可以设置，比如只投递 100-499 人的公司，或者只投递 500 人以上的大厂。
 
-The AI reply feature requires configuring API keys and supports iFlytek Spark and OpenAI. If you don't have API keys, you can try iFlytek Spark first. It has a free quota that's enough for you.
+### 关于 AI 回复功能
 
-However, I need to remind you that AI replies are not all-powerful. They can only help you generate some general replies. For specific questions, such as HRs asking about your project experience, technical details, salary expectations, etc., I recommend replying yourself. This will be more accurate and sincere.
+AI 回复功能需要配置 API 密钥，支持讯飞星火和 OpenAI。如果你没有 API 密钥，可以先试试讯飞星火，它有免费额度，够你用了。
 
-Another tip is to let AI generate a reply first, then modify it based on the actual situation. This saves time while ensuring reply quality.
+不过我要提醒你，AI 回复不是万能的，它只能帮你生成一些通用的回复。对于一些具体的问题，比如 HR 询问你的项目经验、技术细节、薪资期望等，建议你自己回复，这样会更准确、更真诚。
 
-### About Anti-Duplication Mechanism
+还有一个技巧，你可以先让 AI 生成一个回复，然后根据实际情况修改一下，这样既节省时间，又能保证回复的质量。
 
-The script records the positions you've already applied to and the HRs you've contacted. When it runs again, it will automatically skip them. This feature is enabled by default. I recommend not disabling it, otherwise it's easy to repeatedly apply to the same position and waste quota.
+### 关于防重复机制
 
-If you find that some positions clearly haven't been applied to but the script skips them, it might be that previous data has issues, or you changed computers. You can click "Clear History" on the control panel to start over.
+脚本会记录你已经投递过的岗位和联系过的 HR，下次运行的时候会自动跳过。这个功能默认是开启的，建议不要关闭，不然很容易重复投递同一个岗位，浪费配额。
 
-Also, if you manually applied to some positions, the script will also automatically recognize and skip them. Don't worry about duplication.
+如果你发现有些岗位明明没有投递过，但脚本却跳过了，可能是之前的数据有问题，或者你换电脑了。可以在控制面板上点击"清除历史记录"，重新开始。
 
-### About Script Running Status
+另外，如果你手动投递了一些岗位，脚本也会自动识别并跳过，不用担心重复。
 
-When the script is running, the control panel will display real-time status, including:
-- **Processed Count**: How many positions have been scanned
-- **Successful Application Count**: How many were successfully applied to
-- **Skipped Count**: How many were skipped (including duplicates and those that don't meet conditions)
-- **Error Count**: How many errors occurred
-- **Currently Processing Position**: Which position is currently being processed
+### 关于脚本运行状态
 
-If you encounter errors, you can check the log to understand the specific reason. Most errors are due to slow page loading or network issues. Just wait a while and try again. If errors keep appearing, it might be that BOSS Zhipin updated the page structure, and you'll need to wait for the script to be updated.
+脚本运行的时候，控制面板会显示实时状态，包括：
 
-### Some Practical Tips
+- **已处理数量**：已经扫描了多少个职位
+- **成功投递数量**：成功投递了多少个
+- **跳过数量**：跳过了多少个（包括重复的、不符合条件的）
+- **错误数量**：出错了多少个
+- **当前正在处理的职位**：正在处理哪个职位
 
-**Tip 1: Manually Filter First, Then Auto Apply**
+如果遇到错误，可以查看日志了解具体原因。大部分错误都是页面加载慢或者网络问题，等一会儿再试就好了。如果错误一直出现，可能是 BOSS 直聘更新了页面结构，需要等脚本更新。
 
-Before running the script, I recommend manually browsing the job list first to see if there are any particularly interesting ones, and apply manually. Then run the script. This ensures important positions aren't missed while improving efficiency.
+### 一些实用的小技巧
 
-**Tip 2: Pay Attention to Response Rates**
+**技巧一：先手动筛选，再自动投递**
 
-After applying, remember to pay attention to response rates. If the response rate for a certain keyword or region is particularly low, you can adjust the filter conditions next time to exclude irrelevant ones.
+在运行脚本之前，建议你先手动浏览一下职位列表，看看有没有特别感兴趣的，手动投递一下。然后再运行脚本，这样既能保证重要岗位不错过，又能提高效率。
 
-**Tip 3: Update Your Resume Timely**
+**技巧二：关注回复率**
 
-If you recently updated your resume, remember to sync it on BOSS Zhipin so HRs see the latest information. Before applying, it's best to check if your resume is complete and if your contact information is correct.
+投递完之后，记得关注一下回复率。如果某个关键词或者某个地区的回复率特别低，下次可以调整一下筛选条件，把不相关的排除掉。
 
-**Tip 4: Stay Active**
+**技巧三：及时更新简历**
 
-Besides applying, you can also actively browse some positions and bookmark interesting ones. This makes BOSS Zhipin think you're an active user and might recommend more suitable positions to you.
+如果你最近更新了简历，记得在 BOSS 直聘上同步更新，这样 HR 看到的才是最新的信息。投递之前最好检查一下简历是否完整，联系方式是否正确。
 
-**Tip 5: Pay Attention to Account Security**
+**技巧四：保持活跃**
 
-Don't use this script on public computers, and don't lend your account to others. BOSS Zhipin is quite strict about abnormal behavior. If judged as spamming or cheating, your account might be banned.
+除了投递，你也可以主动浏览一些职位，收藏一些感兴趣的，这样 BOSS 直聘会觉得你是一个活跃用户，可能会给你推荐更多合适的职位。
 
-## Feature Details
+**技巧五：注意账号安全**
 
-### Automated Application System
+不要在公共电脑上使用这个脚本，也不要把账号借给别人使用。BOSS 直聘对异常行为查得比较严，如果被判定为刷单或者作弊，可能会封号。
 
-| Feature Module       | Description                     | Technical Implementation                          |
+## 功能详解
+
+### 自动化投递系统
+
+| 功能模块       | 描述                     | 技术实现                          |
 | -------------- | ------------------------ | --------------------------------- |
-| **Position Scanning**   | Automatically scroll to load all position lists | `MutationObserver` + Smart Scroll Detection |
-| **Condition Filtering**   | Multi-dimensional precise matching of target positions   | Regex Matching + Semantic Analysis               |
-| **Auto Communication**   | Simulate clicking the Chat Now button     | DOM Event Simulation + Async Waiting           |
-| **Anti-Duplication Mechanism** | Identify HRs and positions already processed | localStorage + Hash Identifier           |
+| **岗位扫描**   | 自动滚动加载所有职位列表 | `MutationObserver` + 智能滚动检测 |
+| **条件筛选**   | 多维度精准匹配目标岗位   | 正则匹配 + 语义分析               |
+| **自动沟通**   | 模拟点击立即沟通按钮     | DOM 事件模拟 + 异步等待           |
+| **防重复机制** | 识别已处理过的 HR 和岗位 | localStorage + 哈希标识           |
 
-### AI Smart Reply System
+### AI 智能回复系统
 
 ```javascript
-// AI reply processing flow
+// AI回复处理流程
 async function handleAIReply(hrMessage) {
-  // 1. Message preprocessing
+  // 1. 消息预处理
   const cleanedMessage = preprocessMessage(hrMessage);
 
-  // 2. Intent recognition
+  // 2. 意图识别
   const intent = await detectIntent(cleanedMessage);
 
-  // 3. Generate reply
+  // 3. 生成回复
   const reply = await generateReply(intent, cleanedMessage);
 
-  // 4. Send reply
+  // 4. 发送回复
   await sendChatMessage(reply);
 }
 ```
 
-### Control Panel Features
+### 控制面板功能
 
-- **Real-time Status Monitoring** - Display current processing progress and statistical information
-- **Dynamic Configuration Adjustment** - Real-time modification of filter conditions and operation parameters
-- **Theme Switching** - Support light/dark theme modes
-- **Log Viewer** - Real-time display of operation logs and error information
-- **Performance Monitoring** - Display memory usage and runtime statistics
+- **实时状态监控** - 显示当前处理进度和统计信息
+- **动态配置调整** - 实时修改筛选条件和操作参数
+- **主题切换** - 支持亮色/暗色主题模式
+- **日志查看器** - 实时显示操作日志和错误信息
+- **性能监控** - 显示内存使用和运行时间统计
 
-## Configuration Instructions
+## 配置说明
 
-### Basic Configuration
+### 基本配置
 
 ```javascript
-// config.js - Main configuration items
+// config.js - 主要配置项
 const CONFIG = {
-  BASIC_INTERVAL: 1000, // Basic operation interval (ms)
-  OPERATION_INTERVAL: 800, // Specific operation interval (ms)
-  MAX_REPLIES_FREE: 5, // Free version AI reply count
-  MAX_REPLIES_PREMIUM: 10, // Premium version AI reply count
-  DEFAULT_AI_ROLE: "Job Seeker Persona Setting", // AI default persona
+  BASIC_INTERVAL: 1000, // 基础操作间隔(ms)
+  OPERATION_INTERVAL: 800, // 具体操作间隔(ms)
+  MAX_REPLIES_FREE: 5, // 免费版AI回复次数
+  MAX_REPLIES_PREMIUM: 10, // 高级版AI回复次数
+  DEFAULT_AI_ROLE: "求职者角色设定", // AI默认人设
 };
 ```
 
-### AI Configuration
+### AI 配置
 
-Configure AI services in script settings:
+在脚本设置中配置 AI 服务：
 
-- iFlytek Spark API Key
-- OpenAI API Key (optional)
-- Custom reply templates
-- Persona configuration
+- 讯飞星火 API 密钥
+- OpenAI API 密钥（可选）
+- 自定义回复模板
+- 角色设定配置
 
-### Filter Condition Configuration
+### 筛选条件配置
 
-Support multiple filter condition combinations:
+支持多种筛选条件组合：
 
-- Include/exclude keywords
-- Geographic location range
-- Salary level range
-- Company size filtering
-- Industry type filtering
+- 包含/排除关键词
+- 地理位置范围
+- 薪资水平区间
+- 公司规模筛选
+- 行业类型过滤
 
-## Performance Metrics
+## 性能指标
 
-### Processing Efficiency
+### 处理效率
 
-| Metric         | Value        | Description             |
+| 指标         | 数值        | 说明             |
 | ------------ | ----------- | ---------------- |
-| Average Processing Speed | 2-3 seconds/position | From scanning to completing communication |
+| 平均处理速度 | 2-3 秒/岗位 | 从扫描到完成沟通 |
+| 最大并发数   | 1 个/标签页 | 单标签页处理     |
+| 每日处理上限 | 150 个岗位  | 建议不超过此数量 |
+| 内存占用     | <10MB       | 轻量级设计       |
+
+### 成功率统计
+
+| 操作类型 | 成功率 | 备注               |
+| -------- | ------ | ------------------ |
+| 岗位扫描 | 99.8%  | 极少数页面结构变化 |
+| 自动沟通 | 98.5%  | 依赖页面加载速度   |
+| AI 回复  | 95.2%  | 受网络和 API 限制  |
+| 简历发送 | 97.3%  | 需要 HR 先回复     |
+
+## 开发指南
+
+### 项目结构
+
+```
+jobs-helper/
+├── Boss_helper.js      # 主入口文件 (包含所有功能模块)
+│   ├── StorageManager     # 存储管理类
+│   ├── StatePersistence   # 状态持久化类
+│   ├── HRInteractionManager # HR交互管理类
+│   ├── Core               # 核心业务逻辑
+│   ├── UI                 # 用户界面组件
+│   ├── 配置常量与工具函数
+│   └── 全局状态管理
+└── README.md           # 项目说明
+```
+
+### 开发环境搭建
+
+```bash
+# 1. 克隆项目
+git clone https://github.com/YangShengzhou03/Jobs_helper.git
+
+# 2. 安装依赖（无需构建，直接使用）
+# 本项目为纯前端项目，无构建依赖
+
+# 3. 开发调试
+# 使用浏览器开发者工具进行调试
+# 推荐使用Tampermonkey的调试模式
+```
+
+### 代码贡献
+
+欢迎提交 Pull Request！请遵循以下规范：
+
+1. **代码风格** - 遵循 ES6+语法规范
+2. **注释要求** - 重要函数必须添加 JSDoc 注释
+3. **测试覆盖** - 新增功能需添加相应测试
+4. **文档更新** - 修改功能时同步更新文档
+
+## 版本历史
+
+### v1.2.3.8 (当前版本)
+
+- 增强 AI 回复稳定性
+- 优化控制面板 UI
+- 修复已知浏览器兼容性问题
+- 提升防检测能力
+
+### v1.1.0
+
+- 新增图片简历发送功能
+- 增强筛选条件配置
+- 改进日志系统
+- 优化性能表现
+
+### v1.0.0
+
+- 初始版本发布
+- 基础自动化投递功能
+- AI 智能回复系统
+- 可视化控制面板
+
+## 参与贡献
+
+### 贡献方式
+
+1. **代码贡献** - 提交 PR 修复 bug 或添加新功能
+2. **文档改进** - 完善使用文档和开发文档
+3. **测试反馈** - 测试新功能并提交体验报告
+4. **问题反馈** - 提交 Issue 报告 bug 或建议
+
+### 开发团队
+
+- **Yangshengzhou** - 项目创始人和主要维护者
+- 欢迎更多开发者加入贡献！
+
+### 贡献者名单
+
+[![Contributors](https://contrib.rocks/image?repo=YangShengzhou03/Jobs_helper)](https://github.com/YangShengzhou03/Jobs_helper/graphs/contributors)
+
+## 开源协议
+
+本项目采用 **AGPL-3.0** 开源协议发布。
+
+### 允许的行为
+
+- 自由使用和分发软件
+- 学习和研究源代码
+- 提交改进和修复
+- 在遵守协议的前提下进行商业使用
+
+### 必须遵守的规则
+
+- 修改版本必须开源并保留版权声明
+- 分发时必须包含原始许可证
+- 不得去除作者信息和变更说明
+- 基于本项目的衍生作品必须使用相同协议
+
+完整协议内容请参阅: [AGPL-3.0 协议全文](https://www.gnu.org/licenses/agpl-3.0.html)
+
+## 常见问题
+
+### 脚本不生效怎么办？
+
+这种情况我也遇到过，通常有以下几个原因：
+
+1. **检查 Tampermonkey 是否启用** - 有时候不小心禁用了，点一下图标就能看到是否启用
+2. **刷新 BOSS 直聘页面** - 有时候页面加载有问题，刷新一下就好了
+3. **打开浏览器控制台（F12）** - 看看有没有报错信息，如果有报错，截图发给我看看
+4. **确认脚本是否匹配当前页面** - 脚本只在职位列表页（/web/geek/jobs）和聊天页（/web/geek/chat）生效，其他页面是不会运行的
+
+### AI 回复失败怎么办？
+
+AI 回复失败我也遇到过，可能是以下原因：
+
+1. **检查 API 密钥配置是否正确** - 复制粘贴的时候小心一点，不要多复制了空格
+2. **确认网络连接是否正常** - 有时候网络不稳定，等一会儿再试
+3. **查看是否超过了每日使用限额** - 讯飞星火和 OpenAI 都有免费额度限制，用完了就要等第二天
+4. **尝试切换到另一个 AI 服务** - 如果讯飞星火不行，可以试试 OpenAI，反之亦然
+
+### 页面识别错误怎么办？
+
+BOSS 直聘偶尔会更新页面结构，导致脚本无法正常识别。这种情况我也没办法，只能等脚本更新。
+
+不过你可以做以下几件事：
+
+1. **关注 GitHub 项目** - 有更新了我会第一时间发布，记得及时更新
+2. **在 Issue 里反馈问题** - 把你遇到的问题详细描述一下，最好配上截图，这样我能快速定位问题
+3. **暂时手动操作** - 等脚本更新了再继续用自动投递
+
+### 投递速度太慢怎么办？
+
+投递速度慢可能是因为：
+
+1. **网络连接质量不好** - 可以检查一下网络，或者换个时间再试
+2. **操作间隔时间设置得太长** - 可以在配置里调整，但不要太短，不然容易被系统判定为异常
+3. **浏览器打开的标签页太多** - 占用了资源，可以关闭一些不用的标签页
+4. **电脑性能不够** - 可以关闭其他占用资源的程序，比如视频播放器、游戏等
+
+### 重复投递问题怎么解决？
+
+如果发现重复投递，可以尝试：
+
+1. **清除本地存储记录** - 在控制面板上有"清除历史记录"按钮，点一下就行了
+2. **检查防重复机制是否启用** - 这个功能默认是开启的，不要关掉
+3. **查看已投递记录列表** - 在控制面板上可以看到已投递的岗位，确认哪些是重复的
+
+### 提交问题反馈
+
+如果以上方法都无法解决你的问题，可以通过以下方式反馈：
+
+1. **GitHub Issues**: [提交新 Issue](https://github.com/YangShengzhou03/Jobs_helper/issues/new)
+2. **使用提供的 issue 模板** - 填写完整信息，这样我能更快帮你解决问题
+3. **包括浏览器版本、错误日志、复现步骤** - 这些信息都很重要，缺一不可
+
+### 其他问题
+
+如果你还有其他问题，可以：
+
+- 加入 QQ 群（1021471813）和大家一起讨论
+- 发邮件给我（3555844679@qq.com）
+- 在 GitHub 上提 Issue
+
+我会尽量回复，但有时候可能比较忙，回复会慢一些，请见谅。
+
+## 关于作者
+
+### 开发者简介
+
+杨圣洲，籍贯吉安县，2022 年参加江西省职教高考（三校生），以 559 分获得全省第一名，考入江西科技师范大学信息管理与信息系统专业。
+
+### 技术背景
+
+大学期间，系统学习 Linux、Docker、K8S 等 DevOps 与运维相关技术，专注于 Windows 桌面工具、自动化解决方案及企业级系统的研发与落地，开发了多款不同场景的项目。
+
+### 代表项目
+
+| 项目名称                     | 技术栈                                      | 项目描述                                                                                                                        |
+| ---------------------------- | ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| **Jobs_helper（海投助手）**  | JavaScript + Tampermonkey                   | 浏览器脚本插件，聚焦 Boss 直聘平台，具备自动化简历投递、AI 智能回复 HR 消息等功能                                               |
+| **LeafSort（轻羽媒体整理）** | 深度学习 + 多线程                           | 融合深度学习算法与多线程处理能力，可对海量照片与视频进行整理、归类及去重，通过微软应用商店、联想应用商店分发，适配 Windows 系统 |
+| **LeafPan**                  | Vue 3 + Spring Boot 3                       | 基于现代技术栈构建，为企业级文件管理平台                                                                                        |
+| **LeafBoss**                 | Spring Boot 3 + Vue3 + Element Plus + MySQL | 专注于卡密全生命周期管理与安全验证服务                                                                                          |
+| **Lucky_SMS**                | Vue 3 + Spring Boot                         | 教育类开源系统，具备多角色权限控制，适用于毕业设计、商业应用及教育管理场景，后续更新了用户信息脱敏功能                          |
+| **HiTutor 好会帮**           | Flutter + Spring Boot                       | 家教信息对接共享平台，为学生和家教老师提供免费、公平、透明的信息对接服务                                                        |
+
+## 支持与联系
+
+### 官方渠道
+
+- **项目主页**: https://github.com/YangShengzhou03/Jobs_helper
+- **文档网站**: https://yangshengzhou.gitbook.io/jobs_helper
+- **问题反馈**: https://github.com/YangShengzhou03/Jobs_helper/issues
+
+### 社区交流
+
+- **QQ 群**: [点击加入](https://jq.qq.com/?_wv=1027&k=5F5J5z5x) (群号: 1021471813)
+- **微信公众号**: BOSS 海投助手
+- **开发者邮箱**: 3555844679@qq.com
+
+### 商务合作
+
+如有商务合作需求，请邮件联系并注明"海投助手合作"。
+
+## 致谢
+
+感谢所有为本项目做出贡献的开发者、测试者和用户！
+
+特别感谢：
+
+- Tampermonkey 团队提供的优秀脚本平台
+- 讯飞星火提供的 AI 能力支持
+- 所有提交反馈和改进建议的用户
+- 开源社区的持续支持和鼓励
 
 ---
 
-> _You are never alone. We stand with you through this employment winter. May you find your dream job._
+> _最后更新: 2026 年 1 月_  
+> _由 Yangshengzhou 开发和维护_  
+> _你从不是孤身一人，我们与你共御就业寒冬，愿你能找到心仪的工作。_
