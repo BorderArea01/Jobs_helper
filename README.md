@@ -2,6 +2,8 @@
 
 # BOSS 海投助手 (BOSS Helper)
 
+<img src="https://gitee.com/Yangshengzhou/jobs_helper/raw/Boss/%E9%A2%84%E8%A7%88%E5%9B%BE/icon.png" alt="BOSS海投助手图标" width="120" />
+
 [![AGPL-3.0 License](https://img.shields.io/badge/License-AGPL_v3-blue.svg?style=for-the-badge&logo=gnu)](https://www.gnu.org/licenses/agpl-3.0) [![GitHub Stars](https://img.shields.io/github/stars/YangShengzhou03/Jobs_helper?style=for-the-badge&logo=github)](https://github.com/YangShengzhou03/Jobs_helper) [![GitHub Forks](https://img.shields.io/github/forks/YangShengzhou03/Jobs_helper?style=for-the-badge&logo=github)](https://github.com/YangShengzhou03/Jobs_helper) [![GitHub Issues](https://img.shields.io/github/issues/YangShengzhou03/Jobs_helper?style=for-the-badge&logo=github)](https://github.com/YangShengzhou03/Jobs_helper/issues) [![GitHub Pull Requests](https://img.shields.io/github/issues-pr/YangShengzhou03/Jobs_helper?style=for-the-badge&logo=github)](https://github.com/YangShengzhou03/Jobs_helper/pulls) [![Last Commit](https://img.shields.io/github/last-commit/YangShengzhou03/Jobs_helper?style=for-the-badge&logo=git)](https://github.com/YangShengzhou03/Jobs_helper)
 
 </div>
@@ -30,7 +32,15 @@
 
 ## 它能帮你做什么？
 
+<div align="center">
+<img src="https://gitee.com/Yangshengzhou/jobs_helper/raw/Boss/%E9%A2%84%E8%A7%88%E5%9B%BE/promo-banner.png" alt="BOSS海投助手宣传图" width="800" />
+</div>
+
 **自动批量投递**：你只需要设置好筛选条件，比如职位关键词、工作地点、薪资范围，脚本就会自动扫描页面上的所有职位，挨个点进去，点击"立即沟通"，发送你的自我介绍。你不用一个个点，不用复制粘贴，脚本会帮你搞定。
+
+<div align="center">
+<img src="https://gitee.com/Yangshengzhou/jobs_helper/raw/Boss/%E9%A2%84%E8%A7%88%E5%9B%BE/auto-communication-panel.png" alt="自动沟通面板" width="800" />
+</div>
 
 我之前手动投递的时候，一天最多投 50 个就累得不行了。用了这个脚本之后，轻轻松松就能投 100 多个，而且还能保证每个都投到位，不会漏掉。
 
@@ -40,9 +50,17 @@
 
 **AI 智能回复**：当 HR 回复你的消息时，你可以让 AI 帮你生成回复。AI 会根据 HR 的问题，结合你的简历信息，生成自然、专业的回复内容，帮你快速应对各种面试场景。
 
+<div align="center">
+<img src="https://gitee.com/Yangshengzhou/jobs_helper/raw/Boss/%E9%A2%84%E8%A7%88%E5%9B%BE/ai-chat-panel.png" alt="AI智能聊天面板" width="800" />
+</div>
+
 有时候 HR 问的问题比较复杂，自己想半天也想不到怎么回答。这时候 AI 就派上用场了，它能给你提供一些思路，你再根据自己的情况修改一下，回复的质量会高很多。
 
 **可视化控制面板**：脚本运行的时候，你可以在页面上看到一个控制面板，实时查看处理进度、统计信息、操作日志。你可以随时暂停、继续，或者调整筛选条件，整个过程都是透明的。
+
+<div align="center">
+<img src="https://gitee.com/Yangshengzhou/jobs_helper/raw/Boss/%E9%A2%84%E8%A7%88%E5%9B%BE/image-promo.png" alt="控制面板预览" width="800" />
+</div>
 
 这个控制面板我设计得很直观，你一眼就能看到脚本在干什么，处理了多少个，成功了多少个，失败了多少个。如果觉得投递太快了，随时可以暂停；如果发现筛选条件不对，也可以随时调整。
 
@@ -207,6 +225,7 @@ BOSS海投助手架构 (单文件模块化设计)
 BOSS 直聘对每天可以投递的数量是有限制的，而且如果你投递得太频繁，系统可能会判定为异常行为，到时候可能连正常投递都受影响。所以千万不要贪多，我建议每天投递不超过 150 个。
 
 我个人的经验是这样的：
+
 - **早上 9-10 点**投一次，这个时候 HR 刚上班，打开 BOSS 直聘，你的消息容易排在前面
 - **下午 2-3 点**再投一次，午休结束，HR 又开始看消息了
 - **晚上 7-8 点**还可以投一次，有些 HR 晚上也会处理消息
@@ -248,6 +267,7 @@ AI 回复功能需要配置 API 密钥，支持讯飞星火和 OpenAI。如果�
 ### 关于脚本运行状态
 
 脚本运行的时候，控制面板会显示实时状态，包括：
+
 - **已处理数量**：已经扫描了多少个职位
 - **成功投递数量**：成功投递了多少个
 - **跳过数量**：跳过了多少个（包括重复的、不符合条件的）
@@ -496,6 +516,7 @@ AI 回复失败我也遇到过，可能是以下原因：
 BOSS 直聘偶尔会更新页面结构，导致脚本无法正常识别。这种情况我也没办法，只能等脚本更新。
 
 不过你可以做以下几件事：
+
 1. **关注 GitHub 项目** - 有更新了我会第一时间发布，记得及时更新
 2. **在 Issue 里反馈问题** - 把你遇到的问题详细描述一下，最好配上截图，这样我能快速定位问题
 3. **暂时手动操作** - 等脚本更新了再继续用自动投递
@@ -528,6 +549,7 @@ BOSS 直聘偶尔会更新页面结构，导致脚本无法正常识别。这种
 ### 其他问题
 
 如果你还有其他问题，可以：
+
 - 加入 QQ 群（1021471813）和大家一起讨论
 - 发邮件给我（3555844679@qq.com）
 - 在 GitHub 上提 Issue
