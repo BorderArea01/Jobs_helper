@@ -46,6 +46,16 @@
     },
   };
 
+  const getStoredJSON = (key, defaultValue) => {
+    try {
+      const val = localStorage.getItem(key);
+      return val ? JSON.parse(val) : defaultValue;
+    } catch (e) {
+      console.error(`Error parsing ${key}:`, e);
+      return defaultValue;
+    }
+  };
+
   const state = {
     isRunning: false,
     currentIndex: 0,
@@ -61,30 +71,20 @@
     },
 
     hrInteractions: {
-      processedHRs: new Set(
-        JSON.parse(localStorage.getItem("processedHRs") || "[]")
-      ),
-      sentGreetingsHRs: new Set(
-        JSON.parse(localStorage.getItem("sentGreetingsHRs") || "[]")
-      ),
-      sentResumeHRs: new Set(
-        JSON.parse(localStorage.getItem("sentResumeHRs") || "[]")
-      ),
-      sentImageResumeHRs: new Set(
-        JSON.parse(localStorage.getItem("sentImageResumeHRs") || "[]")
-      ),
+      processedHRs: new Set(getStoredJSON("processedHRs", [])),
+      sentGreetingsHRs: new Set(getStoredJSON("sentGreetingsHRs", [])),
+      sentResumeHRs: new Set(getStoredJSON("sentResumeHRs", [])),
+      sentImageResumeHRs: new Set(getStoredJSON("sentImageResumeHRs", [])),
     },
 
     ai: {
-      replyCount: JSON.parse(localStorage.getItem("aiReplyCount") || "0"),
+      replyCount: getStoredJSON("aiReplyCount", 0),
       lastAiDate: localStorage.getItem("lastAiDate") || "",
       useAiReply: true,
     },
 
     settings: {
-      useAutoSendResume: JSON.parse(
-        localStorage.getItem("useAutoSendResume") || "false"
-      ),
+      useAutoSendResume: getStoredJSON("useAutoSendResume", false),
       actionDelays: {
         click: parseInt(localStorage.getItem("clickDelay") || "130"),
       },
@@ -93,23 +93,18 @@
           localStorage.getItem("aiRole") ||
           "你是求职的应届生正在面对HR，回复需满足：20字内，编造专业对口/实习经验/证书任一岗位优势；被问个人信息或岗位条件，直接配合提供合理数据；全程积极真诚无拒绝言辞。",
       },
-      autoReply: JSON.parse(localStorage.getItem("autoReply") || "false"),
-      useAutoSendImageResume: JSON.parse(
-        localStorage.getItem("useAutoSendImageResume") || "false"
-      ),
+      autoReply: getStoredJSON("autoReply", false),
+      useAutoSendImageResume: getStoredJSON("useAutoSendImageResume", false),
       imageResumeData: localStorage.getItem("imageResumeData") || null,
       communicationMode:
         localStorage.getItem("communicationMode") || "new-only",
-      recruiterActivityStatus: JSON.parse(
-        localStorage.getItem("recruiterActivityStatus") || '["不限"]'
+      recruiterActivityStatus: getStoredJSON(
+        "recruiterActivityStatus",
+        ["不限"]
       ),
-      excludeHeadhunters: JSON.parse(
-        localStorage.getItem("excludeHeadhunters") || "false"
-      ),
-      imageResumes: JSON.parse(localStorage.getItem("imageResumes") || "[]"),
-      keywordReplies: JSON.parse(
-        localStorage.getItem("keywordReplies") || "[]"
-      ),
+      excludeHeadhunters: getStoredJSON("excludeHeadhunters", false),
+      imageResumes: getStoredJSON("imageResumes", []),
+      keywordReplies: getStoredJSON("keywordReplies", []),
     },
 
     activation: {
@@ -428,6 +423,13 @@
     }
 
     static async _handleFollowUpResponse(hrKey) {
+      if (this.hasCardMessage()) {
+        const handled = await this.handleCardMessage(hrKey);
+        if (handled) {
+          return;
+        }
+      }
+
       const lastMessage = await Core.getLastFriendMessageText();
 
       if (
@@ -538,6 +540,65 @@
       return friendMessages.length > 0;
     }
 
+    static hasCardMessage() {
+      try {
+        const chatContainer = document.querySelector(".chat-message .im-list");
+        if (!chatContainer) return false;
+
+        const friendMessages = Array.from(
+          chatContainer.querySelectorAll("li.message-item.item-friend")
+        );
+        if (friendMessages.length === 0) return false;
+
+        const lastMessageEl = friendMessages[friendMessages.length - 1];
+        const cardWrap = lastMessageEl.querySelector(".message-card-wrap");
+        return cardWrap !== null;
+      } catch (error) {
+        Core.log(`检测卡片消息出错: ${error.message}`);
+        return false;
+      }
+    }
+
+    static async handleCardMessage(hrKey) {
+      try {
+        const chatContainer = document.querySelector(".chat-message .im-list");
+        if (!chatContainer) {
+          Core.log("未找到聊天容器");
+          return false;
+        }
+
+        const friendMessages = Array.from(
+          chatContainer.querySelectorAll("li.message-item.item-friend")
+        );
+        if (friendMessages.length === 0) {
+          Core.log("未找到HR消息");
+          return false;
+        }
+
+        const lastMessageEl = friendMessages[friendMessages.length - 1];
+        const cardButtons = lastMessageEl.querySelectorAll(".card-btn");
+
+        if (!cardButtons || cardButtons.length === 0) {
+          Core.log("未找到卡片按钮");
+          return false;
+        }
+
+        for (const btn of cardButtons) {
+          if (btn.textContent.trim() === "同意") {
+            await Core.simulateClick(btn);
+            await Core.delay(state.settings.actionDelays.click);
+            return true;
+          }
+        }
+
+        Core.log(`未找到"同意"按钮`);
+        return false;
+      } catch (error) {
+        Core.log(`处理卡片消息出错: ${error.message}`);
+        return false;
+      }
+    }
+
     static async sendGreetings() {
       try {
         const dictBtn = await Core.waitForElement(".btn-dict");
@@ -624,23 +685,9 @@
           return false;
         }
 
-        let positionName = "";
-        try {
-          const positionNameElement =
-            Core.getCachedElement(".position-name", true) ||
-            Core.getCachedElement(".job-name", true) ||
-            Core.getCachedElement(
-              '[class*="position-content"] .left-content .position-name',
-              true
-            );
-
-          if (positionNameElement) {
-            positionName = positionNameElement.textContent.trim();
-          } else {
-            Core.log("未找到岗位名称元素");
-          }
-        } catch (e) {
-          Core.log(`获取岗位名称出错: ${e.message}`);
+        let positionName = Core.getPositionName();
+        if (!positionName) {
+          Core.log("未找到岗位名称元素");
         }
 
         await Core.simulateClick(resumeBtn);
@@ -756,25 +803,9 @@
           return false;
         }
 
-        let positionName = "";
-        try {
-          const positionNameElement =
-            Core.getCachedElement(".position-name", true) ||
-            Core.getCachedElement(".job-name", true) ||
-            Core.getCachedElement(
-              '[class*="position-content"] .left-content .position-name',
-              true
-            );
-
-          if (positionNameElement) {
-            positionName = positionNameElement.textContent.trim();
-          } else {
-            Core.log("未找到岗位名称元素");
-            positionName = "";
-          }
-        } catch (e) {
-          Core.log(`获取岗位名称出错: ${e.message}`);
-          positionName = "";
+        let positionName = Core.getPositionName();
+        if (!positionName) {
+          Core.log("未找到岗位名称元素");
         }
 
         const selectedResume = this.selectImageResume(positionName);
@@ -3156,6 +3187,7 @@
     messageObserver: null,
     lastProcessedMessage: null,
     processingMessage: false,
+    currentMonitoredHR: null,
 
     domCache: {},
 
@@ -3233,52 +3265,55 @@
     },
 
     async processJobList() {
-      const excludeHeadhunters = settings.excludeHeadhunters;
       const activeStatusFilter = state.activation.isActivated
         ? settings.recruiterActivityStatus
         : ["不限"];
 
-      state.jobList = Array.from(
-        document.querySelectorAll("li.job-card-box")
-      ).filter((card) => {
-        const title =
-          card.querySelector(".job-name")?.textContent?.toLowerCase() || "";
+      if (!state.jobList || state.jobList.length === 0) {
+        const excludeHeadhunters = settings.excludeHeadhunters;
+        state.jobList = Array.from(
+          document.querySelectorAll("li.job-card-box")
+        ).filter((card) => {
+          const title =
+            card.querySelector(".job-name")?.textContent?.toLowerCase() || "";
 
-        const addressText = (
-          card.querySelector(".job-address-desc")?.textContent ||
-          card.querySelector(".company-location")?.textContent ||
-          card.querySelector(".job-area")?.textContent ||
-          ""
-        )
-          .toLowerCase()
-          .trim();
-        const headhuntingElement = card.querySelector(".job-tag-icon");
-        const altText = headhuntingElement ? headhuntingElement.alt : "";
+          const addressText = (
+            card.querySelector(".job-address-desc")?.textContent ||
+            card.querySelector(".company-location")?.textContent ||
+            card.querySelector(".job-area")?.textContent ||
+            ""
+          )
+            .toLowerCase()
+            .trim();
+          const headhuntingElement = card.querySelector(".job-tag-icon");
+          const altText = headhuntingElement ? headhuntingElement.alt : "";
 
-        const includeMatch =
-          state.includeKeywords.length === 0 ||
-          state.includeKeywords.some((kw) => kw && title.includes(kw.trim()));
+          const includeMatch =
+            state.includeKeywords.length === 0 ||
+            state.includeKeywords.some((kw) => kw && title.includes(kw.trim()));
 
-        const locationMatch =
-          state.locationKeywords.length === 0 ||
-          state.locationKeywords.some(
-            (kw) => kw && addressText.includes(kw.trim())
-          );
+          const locationMatch =
+            state.locationKeywords.length === 0 ||
+            state.locationKeywords.some(
+              (kw) => kw && addressText.includes(kw.trim())
+            );
 
-        const excludeHeadhunterMatch =
-          !excludeHeadhunters || !altText.includes("猎头");
+          const excludeHeadhunterMatch =
+            !excludeHeadhunters || !altText.includes("猎头");
 
-        return includeMatch && locationMatch && excludeHeadhunterMatch;
-      });
+          return includeMatch && locationMatch && excludeHeadhunterMatch;
+        });
 
-      if (!state.jobList.length) {
-        this.log("没有符合条件的职位");
-        toggleProcess();
-        return;
+        if (!state.jobList.length) {
+          this.log("没有符合条件的职位");
+          toggleProcess();
+          return;
+        }
       }
 
       if (state.currentIndex >= state.jobList.length) {
         this.resetCycle();
+        state.jobList = [];
         return;
       }
 
@@ -3342,13 +3377,6 @@
     },
 
     async handleChatPage() {
-      this.resetMessageState();
-
-      if (this.messageObserver) {
-        this.messageObserver.disconnect();
-        this.messageObserver = null;
-      }
-
       const latestChatLi = await this.waitForElement(this.getLatestChatLi);
       if (!latestChatLi) return;
 
@@ -3360,6 +3388,19 @@
       const company = (companyEl?.textContent || "").trim();
       const hrKey = `${name}-${company}`.toLowerCase();
 
+      // 如果当前正在监控同一个 HR，且 observer 正常，则跳过繁重逻辑
+      if (this.currentMonitoredHR === hrKey && this.messageObserver) {
+        return;
+      }
+
+      this.currentMonitoredHR = hrKey;
+      this.resetMessageState();
+
+      if (this.messageObserver) {
+        this.messageObserver.disconnect();
+        this.messageObserver = null;
+      }
+
       if (
         settings.communicationIncludeKeywords &&
         settings.communicationIncludeKeywords.trim()
@@ -3367,10 +3408,10 @@
         await this.simulateClick(latestChatLi.querySelector(".figure"));
         await this.delay(CONFIG.OPERATION_INTERVAL * 2);
 
-        const positionName = this.getPositionNameFromChat();
+        const positionName = this.getPositionName();
         const includeKeywords = settings.communicationIncludeKeywords
           .toLowerCase()
-          .split(",")
+          .split(/[，,]/)
           .map((kw) => kw.trim())
           .filter((kw) => kw.length > 0);
 
@@ -3486,7 +3527,7 @@
         if (cleanedMessage === this.lastProcessedMessage) return;
 
         this.lastProcessedMessage = cleanedMessage;
-        this.log(`对方: ${lastMessage}`);
+        this.log(`已同意交换，对方: ${lastMessage}`);
 
         await this.delay(CONFIG.DELAYS.MEDIUM_SHORT);
         const updatedMessage = await this.getLastFriendMessageText();
@@ -3554,7 +3595,7 @@
       );
     },
 
-    getPositionNameFromChat() {
+    getPositionName() {
       try {
         const positionNameElement =
           Core.getCachedElement(".position-name", true) ||
@@ -3569,7 +3610,7 @@
         if (positionNameElement) {
           return positionNameElement.textContent.trim();
         } else {
-          Core.log("未找到岗位名称元素");
+          // Silent failure is better here as we might check multiple times
           return "";
         }
       } catch (e) {
@@ -4146,16 +4187,17 @@
 
     if (state.isRunning) {
       state.comments.isCommentMode = false;
+      state.jobList = [];
 
       state.includeKeywords = elements.includeInput.value
         .trim()
         .toLowerCase()
-        .split(",")
+        .split(/[，,]/)
         .filter((keyword) => keyword.trim() !== "");
       state.locationKeywords = (elements.locationInput?.value || "")
         .trim()
         .toLowerCase()
-        .split(",")
+        .split(/[，,]/)
         .filter((keyword) => keyword.trim() !== "");
 
       elements.controlBtn.textContent = "停止海投";
