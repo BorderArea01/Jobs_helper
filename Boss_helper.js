@@ -285,11 +285,11 @@
       return new Promise((resolve, reject) => {
         try {
           if (!this.validateCardKey(cardKey)) {
-            reject(new Error("激活码格式不正确"));
+            reject(new Error("激活卡密格式有误"));
             return;
           }
 
-          const apiUrl = `https://112.124.60.16/api/public/card-keys/verify/${cardKey}`;
+          const apiUrl = `https://jasun.xyz/api/public/card-keys/verify/${cardKey}`;
 
           GM_xmlhttpRequest({
             method: "GET",
@@ -312,7 +312,7 @@
                   localStorage.setItem("cardKey", cardKey);
                   resolve(true);
                 } else {
-                  reject(new Error(data.message || "激活码无效或已过期"));
+                  reject(new Error(data.message || "激活卡密无效"));
                 }
               } catch (error) {
                 reject(new Error("响应解析失败: " + error.message));
@@ -1374,7 +1374,7 @@
 
       footer.append(
         statsContainer,
-        document.createTextNode("© 2025 Yangshengzhou · All Rights Reserved")
+        document.createTextNode("© 2026 Yangshengzhou · All Rights Reserved")
       );
       return footer;
     },
@@ -3598,7 +3598,7 @@
 
     getLatestChatLi() {
       return document.querySelector(
-        'li[role="listitem"][class]:has(.friend-content-warp)'
+        'ul[role="group"] li[role="listitem"][class]:has(.friend-content-warp)'
       );
     },
 
@@ -3925,7 +3925,7 @@
           return;
         }
 
-        const apiUrl = `https://112.124.60.16/api/public/boss-reviews?company_name=${encodeURIComponent(companyName)}&page=${page}&size=${size}`;
+        const apiUrl = `https://jasun.xyz/api/public/boss-reviews?company_name=${encodeURIComponent(companyName)}&page=${page}&size=${size}`;
 
         GM_xmlhttpRequest({
           method: "GET",
@@ -3972,7 +3972,7 @@
           return;
         }
 
-        const apiUrl = `https://112.124.60.16/api/public/boss-reviews`;
+        const apiUrl = `https://jasun.xyz/api/public/boss-reviews`;
 
         GM_xmlhttpRequest({
           method: "POST",
@@ -4337,7 +4337,7 @@
                 点击开启高效求职之旅
             </div>
             <div style="position:absolute;bottom:20px;font-size:0.85rem;color:#999;">
-                © 2025 BOSS海投助手 | Yangshengzhou 版权所有
+                © 2026 BOSS海投助手 | Yangshengzhou 版权所有
             </div>
         `;
 
