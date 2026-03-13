@@ -13,7 +13,7 @@
 // @icon         https://www.zhipin.com/favicon.ico
 // @connect      zhipin.com
 // @connect      spark-api-open.xf-yun.com
-// @connect      112.124.60.16
+// @connect      jasun.xyz
 // @noframes
 // @require      https://cdnjs.cloudflare.com/ajax/libs/crypto-js/4.1.1/crypto-js.min.js
 // ==/UserScript==
@@ -1414,11 +1414,9 @@
       btn.innerHTML = icon;
       btn.title = title;
 
-      // 检查是否是激活按钮且插件已激活
       const isActivationBtn = title === "激活插件";
       const isActivated = state.activation.isActivated;
 
-      // 如果是激活按钮且插件已激活，设置按钮为禁用状态
       if (isActivationBtn && isActivated) {
         btn.disabled = true;
         btn.title = "插件已激活";
@@ -1467,13 +1465,11 @@
       }
 
       btn.addEventListener("mouseenter", () => {
-        // 如果是激活按钮且插件已激活，不应用悬停效果
         if (!(isActivationBtn && isActivated)) {
           btn.style.backgroundColor = "var(--primary-color)";
           btn.style.color = "#fff";
           btn.style.transform = "scale(1.1)";
 
-          // 如果按钮包含 SVG，将 SVG 的 fill 颜色改为白色
           if (icon.includes("<svg")) {
             const svgElement = btn.querySelector("svg");
             if (svgElement) {
@@ -2029,8 +2025,8 @@
     excludeHeadhuntersDescriptionContainer.append(excludeHeadhuntersToggle);
 
     const imageResumeSettingResult = createSettingItem(
-      "自动发送图片简历",
-      "开启后将发送图片简历给HR（需先选择图片文件）",
+      "发送图片简历",
+      "首次沟通发送图片简历（需先选择JPG格式图片）",
       () => document.querySelector("#toggle-auto-send-image-resume input")
     );
 
@@ -2127,7 +2123,7 @@
     const hiddenFileInput = document.createElement("input");
     hiddenFileInput.id = "image-resume-input";
     hiddenFileInput.type = "file";
-    hiddenFileInput.accept = "image/*";
+    hiddenFileInput.accept = ".jpg,.jpeg";
     hiddenFileInput.style.display = "none";
 
     const uploadedResumesContainer = document.createElement("div");
@@ -2225,6 +2221,17 @@
     hiddenFileInput.addEventListener("change", (e) => {
       if (e.target.files && e.target.files[0]) {
         const file = e.target.files[0];
+
+        const fileName = file.name.toLowerCase();
+        if (!fileName.endsWith('.jpg') && !fileName.endsWith('.jpeg')) {
+          if (typeof showNotification !== "undefined") {
+            showNotification("仅支持JPG格式的图片文件", "error");
+          } else {
+            alert("仅支持JPG格式的图片文件");
+          }
+          hiddenFileInput.value = "";
+          return;
+        }
 
         const isDuplicate = state.settings.imageResumes.some(
           (resume) => resume.path === file.name
@@ -2856,7 +2863,7 @@
       
       <!-- Content -->
       <div style="padding: 24px 20px; text-align: center;">
-        <h3 style="color: #333; margin: 0 0 8px 0; font-size: 18px; font-weight: 600;">￥4.9元 永久解锁功能</h3>
+        <h3 style="color: #333; margin: 0 0 8px 0; font-size: 18px; font-weight: 600;">￥4.89元 永久解锁功能</h3>
         <p style="color: #666; font-size: 13px; margin: 0 0 20px 0;">输入激活码，offer快人一步</p>
         
         <div style="margin-bottom: 20px; text-align: left;">
