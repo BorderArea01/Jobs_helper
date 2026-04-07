@@ -1,0 +1,39 @@
+{
+  "manifest_version": 3,
+  "name": "BOSS海投助手",
+  "version": "1.0.0",
+  "description": "求职工具！Yangshengzhou开发用于提高BOSS直聘投递效率，批量沟通，高效求职",
+  "author": "Yangshengzhou",
+  "homepage_url": "https://gitee.com/yangshengzhou",
+  "icons": {
+    "16": "assets/icon.png",
+    "48": "assets/icon.png",
+    "128": "assets/icon.png"
+  },
+  "permissions": [
+    "storage",
+    "activeTab"
+  ],
+  "host_permissions": [
+    "https://www.zhipin.com/*",
+    "https://spark-api-open.xf-yun.com/*",
+    "https://jasun.xyz/*"
+  ],
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "content_scripts": [
+    {
+      "matches": ["https://www.zhipin.com/web/*"],
+      "js": ["lib/crypto-js.min.js", "content.js"],
+      "run_at": "document_idle"
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": ["assets/*"],
+      "matches": ["https://www.zhipin.com/*"]
+    }
+  ]
+}
