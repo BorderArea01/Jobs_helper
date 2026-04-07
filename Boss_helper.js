@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         BOSS海投助手
 // @namespace    https://github.com/yangshengzhou03
-// @version      1.2.4.3
+// @version      1.0.0.0
 // @description  求职工具！Yangshengzhou开发用于提高BOSS直聘投递效率，批量沟通，高效求职
 // @author       Yangshengzhou
 // @match        https://www.zhipin.com/web/*
@@ -20,6 +20,45 @@
 
 (function () {
   "use strict";
+
+  /**
+   * @typedef {Object} HRInteraction
+   * @property {string} hrKey - HR唯一标识
+   * @property {boolean} hasGreeted - 是否已打招呼
+   * @property {boolean} hasSentResume - 是否已发送简历
+   * @property {boolean} hasSentImageResume - 是否已发送图片简历
+   */
+
+  /**
+   * @typedef {Object} JobInfo
+   * @property {string} jobId - 职位ID
+   * @property {string} title - 职位标题
+   * @property {string} company - 公司名称
+   * @property {string} salary - 薪资范围
+   * @property {string} location - 工作地点
+   * @property {string} hrKey - HR标识
+   */
+
+  /**
+   * @typedef {Object} GreetingItem
+   * @property {string} id - 问候语ID
+   * @property {string} content - 问候语内容
+   */
+
+  /**
+   * @typedef {Object} ImageResume
+   * @property {string} id - 图片简历ID
+   * @property {string} name - 图片简历名称
+   * @property {string} data - Base64编码的图片数据
+   */
+
+  /**
+   * @typedef {Object} ErrorInfo
+   * @property {string} message - 错误消息
+   * @property {string} stack - 错误堆栈
+   * @property {string} context - 错误上下文
+   * @property {string} timestamp - 时间戳
+   */
 
   const CONFIG = {
     BASIC_INTERVAL: 1000,
@@ -44,6 +83,25 @@
       SENT_RESUME_HRS: 300,
       SENT_IMAGE_RESUME_HRS: 300,
     },
+
+    API: {
+      TIMEOUT: 10000,
+      BASE_URL: 'https://jasun.xyz/api',
+      RETRY_COUNT: 3,
+      RETRY_DELAY: 1000
+    },
+
+    UI: {
+      MINI_ICON_SIZE: 40,
+      ANIMATION_DURATION: 300,
+      DEBOUNCE_DELAY: 300
+    },
+
+    PERFORMANCE: {
+      DOM_CACHE_MAX_AGE: 5000,
+      BATCH_SIZE: 10,
+      CONCURRENT_LIMIT: 3
+    }
   };
 
   const getStoredJSON = (key, defaultValue) => {
@@ -104,7 +162,12 @@
       ),
       excludeHeadhunters: getStoredJSON("excludeHeadhunters", false),
       imageResumes: getStoredJSON("imageResumes", []),
-      keywordReplies: getStoredJSON("keywordReplies", []),
+      greetingsList: getStoredJSON("greetingsList", [
+        { id: "1", content: "您好！我是杨圣洲，江西科技师范大学信息管理与信息系统专业 2026 届本科生。我学习能力强、上手快，执行力高，非常希望加入贵团队长期稳定发展。" },
+        { id: "2", content: "技术上，我掌握 Linux 系统、容器与云服务基础，熟悉 Vue、SpringCloud、Redis、MySQL、MongoDB、PostgreSQL、Kotlin、Flutter 等技术栈，可熟练使用 Java/Python 完成全栈开发与数据库开发。" },
+        { id: "3", content: "个人 GitHub：https://github.com/YangShengzhou03 Docker 仓库：https://hub.docker.com/repository/docker/yangshengzhou/" },
+        { id: "4", content: "在校期间荣获国家奖学金、ACM 竞赛银牌、蓝桥杯 Python 组国家级一等奖，通过大学英语四六级，专业基础扎实，做事踏实高效。" }
+      ]),
     },
 
     activation: {
@@ -130,6 +193,202 @@
     locationInput: null,
     miniIcon: null,
   };
+
+  class ErrorHandler {
+    static handle(error, context = '') {
+      const errorInfo = {
+        message: error.message,
+        stack: error.stack,
+        context,
+        timestamp: new Date().toISOString()
+      };
+
+      console.error(`[${context}]`, error);
+
+      if (state.settings && state.settings.errorReporting) {
+        this.report(errorInfo);
+      }
+
+      return errorInfo;
+    }
+
+    static async wrap(fn, context) {
+      try {
+        return await fn();
+      } catch (error) {
+        return this.handle(error, context);
+      }
+    }
+
+    static report(errorInfo) {
+      console.log('Error reported:', errorInfo);
+    }
+  }
+
+  class DOMCache {
+    static cache = new Map();
+    static maxAge = CONFIG.PERFORMANCE.DOM_CACHE_MAX_AGE;
+
+    static get(selector) {
+      const cached = this.cache.get(selector);
+      if (cached && Date.now() - cached.time < this.maxAge) {
+        return cached.element;
+      }
+
+      const element = document.querySelector(selector);
+      if (element) {
+        this.cache.set(selector, { element, time: Date.now() });
+      }
+      return element;
+    }
+
+    static getAll(selector) {
+      return document.querySelectorAll(selector);
+    }
+
+    static clear() {
+      this.cache.clear();
+    }
+
+    static remove(selector) {
+      this.cache.delete(selector);
+    }
+  }
+
+  class ManagedSet {
+    constructor(maxSize = 500) {
+      this.items = new Set();
+      this.maxSize = maxSize;
+    }
+
+    add(item) {
+      if (this.items.size >= this.maxSize) {
+        const firstItem = this.items.values().next().value;
+        this.items.delete(firstItem);
+      }
+      this.items.add(item);
+    }
+
+    has(item) {
+      return this.items.has(item);
+    }
+
+    delete(item) {
+      return this.items.delete(item);
+    }
+
+    clear() {
+      this.items.clear();
+    }
+
+    get size() {
+      return this.items.size;
+    }
+
+    toArray() {
+      return Array.from(this.items);
+    }
+  }
+
+  class EventManager {
+    static listeners = new Map();
+
+    static add(element, event, handler, options = {}) {
+      const key = `${element.id || element.className || element.tagName}-${event}-${Date.now()}`;
+
+      if (this.listeners.has(key)) {
+        this.remove(key);
+      }
+
+      element.addEventListener(event, handler, options);
+      this.listeners.set(key, { element, event, handler });
+      return key;
+    }
+
+    static remove(key) {
+      const listener = this.listeners.get(key);
+      if (listener) {
+        listener.element.removeEventListener(
+          listener.event,
+          listener.handler
+        );
+        this.listeners.delete(key);
+      }
+    }
+
+    static removeAll() {
+      this.listeners.forEach((_, key) => this.remove(key));
+    }
+
+    static getByElement(element) {
+      const results = [];
+      this.listeners.forEach((listener, key) => {
+        if (listener.element === element) {
+          results.push({ key, ...listener });
+        }
+      });
+      return results;
+    }
+  }
+
+  class DOMUtils {
+    static async waitForAndAct(selector, action, options = {}) {
+      const {
+        timeout = 5000,
+        retryInterval = 100,
+        maxRetries = 3
+      } = options;
+
+      for (let i = 0; i < maxRetries; i++) {
+        try {
+          const element = await Core.waitForElement(selector, timeout);
+          if (element) {
+            const result = await action(element);
+            return result;
+          }
+        } catch (error) {
+          if (i === maxRetries - 1) throw error;
+          await Core.delay(retryInterval);
+        }
+      }
+      return null;
+    }
+
+    static async clickElement(selector, options = {}) {
+      return this.waitForAndAct(selector, async (element) => {
+        await Core.simulateClick(element);
+        return true;
+      }, options);
+    }
+
+    static async inputText(selector, text, options = {}) {
+      return this.waitForAndAct(selector, async (element) => {
+        element.textContent = "";
+        element.focus();
+        document.execCommand("insertText", false, text);
+        return true;
+      }, options);
+    }
+
+    static debounce(fn, delay = CONFIG.UI.DEBOUNCE_DELAY) {
+      let timer = null;
+      return function (...args) {
+        if (timer) clearTimeout(timer);
+        timer = setTimeout(() => fn.apply(this, args), delay);
+      };
+    }
+
+    static throttle(fn, delay = CONFIG.UI.DEBOUNCE_DELAY) {
+      let lastTime = 0;
+      return function (...args) {
+        const now = Date.now();
+        if (now - lastTime >= delay) {
+          lastTime = now;
+          return fn.apply(this, args);
+        }
+      };
+    }
+  }
 
   class StorageManager {
     static setItem(key, value) {
@@ -244,7 +503,7 @@
           useAutoSendImageResume: state.settings.useAutoSendImageResume,
           imageResumeData: state.settings.imageResumeData,
           imageResumes: state.settings.imageResumes || [],
-          keywordReplies: state.settings.keywordReplies || [],
+          greetingsList: state.settings.greetingsList || [],
           theme: state.ui.theme,
           clickDelay: state.settings.actionDelays.click,
           includeKeywords: state.includeKeywords,
@@ -273,6 +532,10 @@
         if (Array.isArray(imageResumes))
           state.settings.imageResumes = imageResumes;
 
+        const greetingsList = StorageManager.getParsedItem("greetingsList", []);
+        if (Array.isArray(greetingsList))
+          state.settings.greetingsList = greetingsList;
+
         StorageManager.ensureStorageLimits();
       } catch (error) {
         Core.log(`加载状态失败: ${error.message}`);
@@ -281,54 +544,65 @@
   }
 
   class ActivationManager {
-    static async activateWithCardKey(cardKey) {
+    static gmFetch(url, options = {}) {
       return new Promise((resolve, reject) => {
-        try {
-          if (!this.validateCardKey(cardKey)) {
-            reject(new Error("激活卡密格式有误"));
-            return;
+        GM_xmlhttpRequest({
+          method: options.method || 'GET',
+          url: url,
+          headers: options.headers || {},
+          timeout: options.timeout || CONFIG.API.TIMEOUT,
+          onload: (response) => {
+            resolve({
+              ok: response.status >= 200 && response.status < 300,
+              status: response.status,
+              json: async () => JSON.parse(response.responseText),
+              text: async () => response.responseText
+            });
+          },
+          onerror: (error) => {
+            reject(new Error(`网络请求失败: ${error.message || 'Unknown error'}`));
+          },
+          ontimeout: () => {
+            reject(new Error('请求超时'));
           }
-
-          const apiUrl = `https://jasun.xyz/api/public/card-keys/verify/${cardKey}`;
-
-          GM_xmlhttpRequest({
-            method: "GET",
-            url: apiUrl,
-            headers: {
-              "Content-Type": "application/json",
-            },
-            timeout: 10000,
-            onload: (response) => {
-              try {
-                const data = JSON.parse(response.responseText);
-
-                if (data.code === 200 && data.message === "success") {
-                  state.activation.isActivated = true;
-                  state.activation.activatedAt = new Date().toISOString();
-                  state.activation.cardKey = cardKey;
-
-                  localStorage.setItem("activationStatus", "true");
-                  localStorage.setItem("activationDate", state.activation.activatedAt);
-                  localStorage.setItem("cardKey", cardKey);
-                  resolve(true);
-                } else {
-                  reject(new Error(data.message || "激活卡密无效"));
-                }
-              } catch (error) {
-                reject(new Error("响应解析失败: " + error.message));
-              }
-            },
-            onerror: (error) => {
-              reject(new Error("网络请求失败: " + error.message));
-            },
-            ontimeout: () => {
-              reject(new Error("请求超时"));
-            },
-          });
-        } catch (error) {
-          reject(new Error(error.message));
-        }
+        });
       });
+    }
+
+    static async activateWithCardKey(cardKey) {
+      try {
+        if (!this.validateCardKey(cardKey)) {
+          throw new Error("激活卡密格式有误");
+        }
+
+        const apiUrl = `${CONFIG.API.BASE_URL}/public/card-keys/verify/${cardKey}`;
+
+        const response = await this.gmFetch(apiUrl, {
+          method: 'GET',
+          headers: {
+            'Content-Type': 'application/json'
+          }
+        });
+
+        const data = await response.json();
+
+        if (data.code === 200 && data.message === "success") {
+          state.activation.isActivated = true;
+          state.activation.activatedAt = new Date().toISOString();
+          state.activation.cardKey = cardKey;
+
+          localStorage.setItem("activationStatus", "true");
+          localStorage.setItem("activationDate", state.activation.activatedAt);
+          localStorage.setItem("cardKey", cardKey);
+
+          return true;
+        } else {
+          throw new Error(data.message || "激活卡密无效");
+        }
+      } catch (error) {
+        ErrorHandler.handle(error, 'ActivationManager.activateWithCardKey');
+        throw error;
+      }
     }
 
     static validateCardKey(cardKey) {
@@ -353,6 +627,11 @@
   }
 
   class HRInteractionManager {
+    /**
+     * 处理HR交互
+     * @param {string} hrKey - HR唯一标识
+     * @returns {Promise<void>}
+     */
     static async handleHRInteraction(hrKey) {
       const hasResponded = await this.hasHRResponded();
 
@@ -460,40 +739,13 @@
           }
         }
       }
-
-      await this._handleKeywordReplies(hrKey, lastMessage);
     }
 
-    static async _handleKeywordReplies(hrKey, message) {
-      if (
-        !message ||
-        !state.settings.keywordReplies ||
-        state.settings.keywordReplies.length === 0
-      ) {
-        return;
-      }
-
-      const messageLower = message.toLowerCase();
-
-      for (const replyRule of state.settings.keywordReplies) {
-        if (!replyRule.keyword || !replyRule.reply) {
-          continue;
-        }
-
-        const keywordLower = replyRule.keyword.toLowerCase();
-        if (messageLower.includes(keywordLower)) {
-          Core.log(`关键词"${replyRule.keyword}"，正在回复自定义内容`);
-
-          const sent = await this.sendCustomReply(replyRule.reply);
-          if (sent) {
-            return true;
-          }
-        }
-      }
-
-      return false;
-    }
-
+    /**
+     * 发送自定义回复
+     * @param {string} replyText - 回复文本
+     * @returns {Promise<boolean>} 是否发送成功
+     */
     static async sendCustomReply(replyText) {
       try {
         const inputBox = await Core.waitForElement("#chat-input");
@@ -507,7 +759,7 @@
         document.execCommand("insertText", false, replyText);
         await Core.delay(CONFIG.OPERATION_INTERVAL / 10);
 
-        const sendButton = document.querySelector(".btn-send");
+        const sendButton = DOMCache.get(".btn-send");
         if (sendButton) {
           await Core.simulateClick(sendButton);
         } else {
@@ -523,6 +775,7 @@
 
         return true;
       } catch (error) {
+        ErrorHandler.handle(error, 'HRInteractionManager.sendCustomReply');
         Core.log(`发送自定义回复出错: ${error.message}`);
         return false;
       }
@@ -531,7 +784,7 @@
     static async hasHRResponded() {
       await Core.delay(state.settings.actionDelays.click);
 
-      const chatContainer = document.querySelector(".chat-message .im-list");
+      const chatContainer = DOMCache.get(".chat-message .im-list");
       if (!chatContainer) return false;
 
       const friendMessages = Array.from(
@@ -542,7 +795,7 @@
 
     static hasCardMessage() {
       try {
-        const chatContainer = document.querySelector(".chat-message .im-list");
+        const chatContainer = DOMCache.get(".chat-message .im-list");
         if (!chatContainer) return false;
 
         const friendMessages = Array.from(
@@ -561,7 +814,7 @@
 
     static async handleCardMessage(hrKey) {
       try {
-        const chatContainer = document.querySelector(".chat-message .im-list");
+        const chatContainer = DOMCache.get(".chat-message .im-list");
         if (!chatContainer) {
           Core.log("未找到聊天容器");
           return false;
@@ -601,39 +854,28 @@
 
     static async sendGreetings() {
       try {
-        const dictBtn = await Core.waitForElement(".btn-dict");
-        if (!dictBtn) {
-          Core.log("未找到常用语（自我介绍）按钮");
-          return false;
-        }
-        await Core.simulateClick(dictBtn);
-        await Core.smartDelay(state.settings.actionDelays.click, "click");
-        await Core.smartDelay(300, "dict_load");
-
-        const dictList = await Core.waitForElement('ul[data-v-f115c50c=""]');
-        if (!dictList) {
-          Core.log("未找到常用语（自我介绍）");
+        if (
+          !state.settings.greetingsList ||
+          state.settings.greetingsList.length === 0
+        ) {
           return false;
         }
 
-        const dictItems = dictList.querySelectorAll("li");
-        if (!dictItems || dictItems.length === 0) {
-          Core.log("常用语列表（自我介绍）为空");
-          return false;
-        }
-
-        for (let i = 0; i < dictItems.length; i++) {
-          const item = dictItems[i];
+        for (let i = 0; i < state.settings.greetingsList.length; i++) {
+          const greeting = state.settings.greetingsList[i];
+          if (!greeting.content || !greeting.content.trim()) {
+            continue;
+          }
           Core.log(
-            `发送常用语（自我介绍）：第${i + 1}条/共${dictItems.length}条`
+            `发送自我介绍：第${i + 1}条/共${state.settings.greetingsList.length}条`
           );
-          await Core.simulateClick(item);
+          await this.sendCustomReply(greeting.content);
           await Core.delay(state.settings.actionDelays.click);
         }
 
         return true;
       } catch (error) {
-        Core.log(`发送常用语出错: ${error.message}`);
+        Core.log(`发送自我介绍出错: ${error.message}`);
         return false;
       }
     }
@@ -1893,25 +2135,23 @@
     roleSetting.append(roleInput);
     aiSettingsPanel.append(roleSetting);
 
-    const keywordRepliesSettingResult = createSettingItem(
-      "关键词自动回复",
-      "设置关键词和对应的回复内容，当HR消息包含关键词时自动回复",
-      () => document.getElementById("keyword-replies-container")
+    const greetingsSettingResult = createSettingItem(
+      "自我介绍",
+      "首次沟通时依次发送的自我介绍内容",
+      () => document.getElementById("greetings-container")
     );
 
-    const keywordRepliesSetting = keywordRepliesSettingResult.settingItem;
-    const keywordRepliesContainer = document.createElement("div");
-    keywordRepliesContainer.id = "keyword-replies-container";
-    keywordRepliesContainer.style.cssText = `
+    const greetingsSetting = greetingsSettingResult.settingItem;
+    const greetingsContainer = document.createElement("div");
+    greetingsContainer.id = "greetings-container";
+    greetingsContainer.style.cssText = `
         width: 100%;
         margin-top: 10px;
-        opacity: ${state.activation.isActivated ? "1" : "0.5"};
-        pointer-events: ${state.activation.isActivated ? "auto" : "none"};
     `;
 
-    const keywordRepliesList = document.createElement("div");
-    keywordRepliesList.id = "keyword-replies-list";
-    keywordRepliesList.style.cssText = `
+    const greetingsList = document.createElement("div");
+    greetingsList.id = "greetings-list";
+    greetingsList.style.cssText = `
         max-height: 200px;
         overflow-y: auto;
         margin-bottom: 10px;
@@ -1920,41 +2160,36 @@
         padding: 10px;
     `;
 
-    const addKeywordBtn = document.createElement("button");
-    addKeywordBtn.textContent = "添加关键词回复规则";
-    addKeywordBtn.style.cssText = `
+    const addGreetingBtn = document.createElement("button");
+    addGreetingBtn.textContent = "添加自我介绍";
+    addGreetingBtn.style.cssText = `
         padding: 6px 12px;
         border-radius: 4px;
         border: 1px solid rgba(0, 123, 255, 0.7);
         background: rgba(0, 123, 255, 0.1);
         color: rgba(0, 123, 255, 0.9);
-        cursor: ${state.activation.isActivated ? "pointer" : "not-allowed"};
+        cursor: pointer;
         font-size: 13px;
         transition: all 0.2s ease;
         width: 100%;
         margin-top: 8px;
-        opacity: ${state.activation.isActivated ? "1" : "0.5"};
     `;
 
-    addKeywordBtn.addEventListener("mouseenter", () => {
-      addKeywordBtn.style.backgroundColor = "rgba(0, 123, 255, 0.2)";
+    addGreetingBtn.addEventListener("mouseenter", () => {
+      addGreetingBtn.style.backgroundColor = "rgba(0, 123, 255, 0.2)";
     });
 
-    addKeywordBtn.addEventListener("mouseleave", () => {
-      addKeywordBtn.style.backgroundColor = "rgba(0, 123, 255, 0.1)";
+    addGreetingBtn.addEventListener("mouseleave", () => {
+      addGreetingBtn.style.backgroundColor = "rgba(0, 123, 255, 0.1)";
     });
 
-    addKeywordBtn.addEventListener("click", () => {
-      if (!state.activation.isActivated) {
-        showNotification("请激活以使用关键词自动回复功能", "error");
-        return;
-      }
-      addKeywordReplyRule();
+    addGreetingBtn.addEventListener("click", () => {
+      addGreetingItem();
     });
 
-    keywordRepliesContainer.append(keywordRepliesList, addKeywordBtn);
-    keywordRepliesSetting.append(keywordRepliesContainer);
-    aiSettingsPanel.append(keywordRepliesSetting);
+    greetingsContainer.append(greetingsList, addGreetingBtn);
+    greetingsSetting.append(greetingsContainer);
+    aiSettingsPanel.append(greetingsSetting);
 
     const advancedSettingsPanel = document.createElement("div");
     advancedSettingsPanel.id = "advanced-settings-panel";
@@ -2289,7 +2524,7 @@
     imageResumeSetting.append(fileInputContainer);
 
     const recruiterStatusSettingResult = createSettingItem(
-      "投递招聘者状态",
+      "投递招聘者状态（多选）",
       "筛选活跃状态符合要求的招聘者进行投递",
       () => document.querySelector("#recruiter-status-select .select-header")
     );
@@ -3549,22 +3784,6 @@
         const autoSendResume = settings.useAutoSendResume;
         const autoReplyEnabled = settings.autoReply;
 
-        const keywordRepliesEnabled =
-          state.settings.keywordReplies &&
-          state.settings.keywordReplies.length > 0;
-
-        if (keywordRepliesEnabled) {
-          const keywordReplied =
-            await HRInteractionManager._handleKeywordReplies(
-              hrKey,
-              cleanedMessage
-            );
-          if (keywordReplied) {
-            this.log(`关键词回复已发送，跳过后续处理`);
-            return;
-          }
-        }
-
         if (shouldSendResumeOnly && autoSendResume) {
           this.log('对方提到"简历"，正在发送简历');
           const sent = await HRInteractionManager.sendResume();
@@ -3667,7 +3886,7 @@
         document.execCommand("insertText", false, aiReplyText);
         await this.delay(CONFIG.OPERATION_INTERVAL / 10);
 
-        const sendButton = document.querySelector(".btn-send");
+        const sendButton = DOMCache.get(".btn-send");
         if (sendButton) {
           await this.simulateClick(sendButton);
         } else {
@@ -3683,6 +3902,7 @@
 
         return true;
       } catch (error) {
+        ErrorHandler.handle(error, 'Core.aiReply');
         this.log(`AI回复出错: ${error.message}`);
         return false;
       }
@@ -3756,7 +3976,7 @@
 
     async getLastFriendMessageText() {
       try {
-        const chatContainer = document.querySelector(".chat-message .im-list");
+        const chatContainer = DOMCache.get(".chat-message .im-list");
         if (!chatContainer) return null;
 
         const friendMessages = Array.from(
@@ -3768,6 +3988,7 @@
         const textEl = lastMessageEl.querySelector(".text span");
         return textEl?.textContent?.trim() || null;
       } catch (error) {
+        ErrorHandler.handle(error, 'Core.getLastFriendMessageText');
         this.log(`获取消息出错: ${error.message}`);
         return null;
       }
@@ -3848,6 +4069,70 @@
 
     async delay(ms) {
       return new Promise((resolve) => setTimeout(resolve, ms));
+    },
+
+    async handleGreetSettingsPage() {
+      try {
+        localStorage.setItem(STORAGE.VISITED_GREET_SET, "true");
+
+        await this.delay(1000);
+
+        const titleElement = document.querySelector("h3.title-wrap");
+
+        if (titleElement) {
+          titleElement.textContent = "请务必打开 打招呼语功能";
+          titleElement.style.color = "red";
+          titleElement.style.fontWeight = "bold";
+          titleElement.style.fontSize = "18px";
+        }
+
+        const possibleSelectors = [
+          "h4 .ui-switch",
+          ".ui-switch",
+          "span.ui-switch",
+          "[class*='ui-switch']"
+        ];
+
+        let switchElement = null;
+        for (const selector of possibleSelectors) {
+          switchElement = document.querySelector(selector);
+          if (switchElement) {
+            break;
+          }
+        }
+
+        if (switchElement) {
+          const isChecked = switchElement.classList.contains("ui-switch-checked");
+          if (!isChecked) {
+            await this.simulateClick(switchElement);
+            await this.delay(800);
+
+            const newSwitchElement = document.querySelector(possibleSelectors.find(s => document.querySelector(s)));
+            if (newSwitchElement && newSwitchElement.classList.contains("ui-switch-checked")) {
+              UI.notify("招呼语功能已启用", "success");
+            } else {
+              await this.simulateClick(switchElement);
+              await this.delay(500);
+
+              const finalSwitchElement = document.querySelector(possibleSelectors.find(s => document.querySelector(s)));
+              if (finalSwitchElement && finalSwitchElement.classList.contains("ui-switch-checked")) {
+                UI.notify("招呼语功能已启用", "success");
+              } else {
+                UI.notify("请手动启用招呼语功能", "warning");
+              }
+            }
+          } else {
+            UI.notify("招呼语功能已启用", "success");
+          }
+        } else {
+          const allSwitches = document.querySelectorAll("[class*='switch']");
+          allSwitches.forEach((el, index) => {
+            this.log(`开关 ${index + 1}: ${el.className}, 文本: ${el.textContent?.trim()}`);
+          });
+        }
+      } catch (error) {
+        ErrorHandler.handle(error, 'Core.handleGreetSettingsPage');
+      }
     },
 
     extractTwoCharKeywords(text) {
@@ -4120,7 +4405,7 @@
       };
 
       const submitBtn = document.createElement("button");
-      submitBtn.textContent = "发表";
+      submitBtn.textContent = "发送";
       submitBtn.style.cssText = "padding: 8px 16px; background: var(--primary-color); color: white; border: none; border-radius: 6px; font-size: 12px; font-weight: 500; cursor: pointer; white-space: nowrap; transition: all 0.2s ease;";
       submitBtn.onmouseenter = () => {
         submitBtn.style.opacity = "0.9";
@@ -4150,7 +4435,7 @@
         }
 
         submitBtn.disabled = false;
-        submitBtn.textContent = "发表";
+        submitBtn.textContent = "发送";
       };
 
       inputContainer.appendChild(input);
@@ -4264,6 +4549,14 @@
       Core.log(`停止智能聊天，时间：${stopTime.toLocaleTimeString()}`);
     }
   }
+
+  const STORAGE = {
+    LETTER: "letterLastShown",
+    GUIDE: "shouldShowGuide",
+    AI_COUNT: "aiReplyCount",
+    AI_DATE: "lastAiDate",
+    VISITED_GREET_SET: "hasVisitedGreetSet",
+  };
 
   const letter = {
     showLetterToUser: function () {
@@ -4417,11 +4710,8 @@
                 <p class="mt-2">
                     &emsp;&emsp;冀以尘雾之微补益山海，荧烛末光增辉日月。
                 </p>
-                <p class="mt-2">
-                    &emsp;&emsp;如果插件对你有帮助，请给她点个 Star!
-                </p>
             </div>
-            <div style="text-align:right;font-style:italic;color:${COLORS.textLight};text-indent:0;">
+            <div style="text-align:right;color:${COLORS.textLight};text-indent:0;">
                 Yangshengzhou<br>
                 2025年6月于南昌
             </div>
@@ -4456,6 +4746,16 @@
       startButton.innerHTML = `<i class="fa fa-rocket mr-2"></i>开始使用`;
 
       startButton.addEventListener("click", () => {
+        const hasVisitedGreetSet = localStorage.getItem(STORAGE.VISITED_GREET_SET);
+
+        if (!hasVisitedGreetSet) {
+          localStorage.setItem(STORAGE.VISITED_GREET_SET, "true");
+          window.open(
+            "https://www.zhipin.com/web/geek/notify-set?type=greetSet",
+            "_blank"
+          );
+        }
+
         envelopeContainer.style.animation = "scaleOut 0.3s ease-in forwards";
         overlay.style.animation = "fadeOut 0.3s ease-in forwards";
         setTimeout(() => {
@@ -4865,18 +5165,11 @@
 `;
   document.head.appendChild(style);
 
-  const STORAGE = {
-    LETTER: "letterLastShown",
-    GUIDE: "shouldShowGuide",
-    AI_COUNT: "aiReplyCount",
-    AI_DATE: "lastAiDate",
-  };
-
   function getToday() {
     return new Date().toISOString().split("T")[0];
   }
 
-  function init() {
+  async function init() {
     try {
       ActivationManager.checkActivationStatus();
 
@@ -4898,34 +5191,13 @@
         } else if (localStorage.getItem(STORAGE.GUIDE) !== "true") {
           guide.showGuideToUser();
           localStorage.setItem(STORAGE.GUIDE, "true");
-          Core.delay(800);
-          window.open(
-            "https://www.zhipin.com/web/geek/notify-set?ka=notify-set",
-            "_blank"
-          );
         }
         Core.log("欢迎使用海投助手，我将自动投递岗位！");
       } else if (location.pathname.includes("/chat")) {
         Core.log("欢迎使用海投助手，我将自动发送简历！");
       } else if (location.pathname.includes("/notify-set")) {
-        Core.log("请将常用语换为自我介绍来引起HR的注意！");
-
-        const targetSelector = "h3.normal.title";
-
-        const observer = new MutationObserver((mutations, obs) => {
-          const targetElement = document.querySelector(targetSelector);
-          if (targetElement) {
-            targetElement.textContent =
-              "把常用语换为自我介绍，并设图片简历; 招呼语功能必须启用！！！";
-            targetElement.style.color = "red";
-            obs.disconnect();
-          }
-        });
-
-        observer.observe(document.body, {
-          childList: true,
-          subtree: true,
-        });
+        Core.log("欢迎使用海投助手，我将自动启用招呼语功能！");
+        Core.handleGreetSettingsPage();
       } else {
         Core.log("当前页面暂不支持，请移步至职位页面！");
       }
@@ -4950,49 +5222,48 @@
     }
   }).observe(document, { subtree: true, childList: true });
 
-  function addKeywordReplyRule() {
-    if (!state.settings.keywordReplies) {
-      state.settings.keywordReplies = [];
+  function addGreetingItem() {
+    if (!state.settings.greetingsList) {
+      state.settings.greetingsList = [];
     }
 
-    const hasEmptyRule = state.settings.keywordReplies.some(
-      (rule) => !rule.keyword.trim() && !rule.reply.trim()
+    const hasEmpty = state.settings.greetingsList.some(
+      (greeting) => !greeting.content.trim()
     );
 
-    if (hasEmptyRule) {
+    if (hasEmpty) {
       return;
     }
 
-    const newRule = {
+    const newGreeting = {
       id: Date.now().toString(),
-      keyword: "",
-      reply: "",
+      content: "",
     };
 
-    state.settings.keywordReplies.push(newRule);
+    state.settings.greetingsList.push(newGreeting);
     StatePersistence.saveState();
-    renderKeywordRepliesList();
+    renderGreetingsList();
   }
 
-  function renderKeywordRepliesList() {
-    const keywordRepliesList = document.getElementById("keyword-replies-list");
-    if (!keywordRepliesList) return;
+  function renderGreetingsList() {
+    const greetingsList = document.getElementById("greetings-list");
+    if (!greetingsList) return;
 
-    keywordRepliesList.innerHTML = "";
+    greetingsList.innerHTML = "";
 
     if (
-      !state.settings.keywordReplies ||
-      state.settings.keywordReplies.length === 0
+      !state.settings.greetingsList ||
+      state.settings.greetingsList.length === 0
     ) {
-      keywordRepliesList.innerHTML =
-        '<div style="color: #6b7280; text-align: center; padding: 20px;">暂无关键词回复规则</div>';
+      greetingsList.innerHTML =
+        '<div style="color: #6b7280; text-align: center; padding: 20px;">暂无自我介绍内容</div>';
       return;
     }
 
-    state.settings.keywordReplies.forEach((rule, _index) => {
-      const ruleElement = document.createElement("div");
-      ruleElement.className = "keyword-rule-item";
-      ruleElement.style.cssText = `
+    state.settings.greetingsList.forEach((greeting, index) => {
+      const greetingElement = document.createElement("div");
+      greetingElement.className = "greeting-item";
+      greetingElement.style.cssText = `
         border: 1px solid #e5e7eb;
         border-radius: 6px;
         padding: 6px;
@@ -5000,9 +5271,19 @@
         background: #f9fafb;
       `;
 
-      ruleElement.innerHTML = `
+      greetingElement.innerHTML = `
         <div style="display: flex; gap: 8px; align-items: center;">
-          <button class="delete-rule-btn" data-id="${rule.id}" style="
+          <span style="color: #6b7280; font-size: 12px; min-width: 20px;">${index + 1}.</span>
+          <div style="flex: 1;">
+            <input type="text" class="greeting-input" data-id="${greeting.id}" value="${greeting.content}" placeholder="输入自我介绍内容" style="
+              width: 100%;
+              padding: 4px 6px;
+              border: 1px solid #d1d5db;
+              border-radius: 3px;
+              font-size: 13px;
+            ">
+          </div>
+          <button class="delete-greeting-btn" data-id="${greeting.id}" style="
             padding: 3px 6px;
             border: 1px solid #ef4444;
             background: #fef2f2;
@@ -5012,73 +5293,46 @@
             cursor: pointer;
             white-space: nowrap;
           ">删除</button>
-          <div style="flex: 1;">
-            <input type="text" class="keyword-input" data-id="${rule.id}" value="${rule.keyword}" placeholder="关键词" style="
-              width: 100%;
-              padding: 4px 6px;
-              border: 1px solid #d1d5db;
-              border-radius: 3px;
-              font-size: 13px;
-            ">
-          </div>
-          <div style="flex: 2;">
-            <input type="text" class="reply-input" data-id="${rule.id}" value="${rule.reply}" placeholder="回复内容" style="
-              width: 100%;
-              padding: 4px 6px;
-              border: 1px solid #d1d5db;
-              border-radius: 3px;
-              font-size: 13px;
-            ">
-          </div>
         </div>
       `;
 
-      keywordRepliesList.appendChild(ruleElement);
+      greetingsList.appendChild(greetingElement);
     });
 
-    attachKeywordRuleEventListeners();
+    attachGreetingEventListeners();
   }
 
-  function attachKeywordRuleEventListeners() {
-    document.querySelectorAll(".delete-rule-btn").forEach((btn) => {
+  function attachGreetingEventListeners() {
+    document.querySelectorAll(".delete-greeting-btn").forEach((btn) => {
       btn.addEventListener("click", (e) => {
-        const ruleId = e.target.dataset.id;
-        state.settings.keywordReplies = state.settings.keywordReplies.filter(
-          (r) => r.id !== ruleId
+        const greetingId = e.target.dataset.id;
+        state.settings.greetingsList = state.settings.greetingsList.filter(
+          (g) => g.id !== greetingId
         );
         StatePersistence.saveState();
-        renderKeywordRepliesList();
+        renderGreetingsList();
       });
     });
 
-    document.querySelectorAll(".keyword-input").forEach((input) => {
+    document.querySelectorAll(".greeting-input").forEach((input) => {
       input.addEventListener("input", (e) => {
-        const ruleId = e.target.dataset.id;
-        const rule = state.settings.keywordReplies.find((r) => r.id === ruleId);
-        if (rule) {
-          rule.keyword = e.target.value;
-          StatePersistence.saveState();
-        }
-      });
-    });
-
-    document.querySelectorAll(".reply-input").forEach((textarea) => {
-      textarea.addEventListener("input", (e) => {
-        const ruleId = e.target.dataset.id;
-        const rule = state.settings.keywordReplies.find((r) => r.id === ruleId);
-        if (rule) {
-          rule.reply = e.target.value;
+        const greetingId = e.target.dataset.id;
+        const greeting = state.settings.greetingsList.find(
+          (g) => g.id === greetingId
+        );
+        if (greeting) {
+          greeting.content = e.target.value;
           StatePersistence.saveState();
         }
       });
     });
   }
 
-  function loadKeywordReplies() {
-    if (!state.settings.keywordReplies) {
-      state.settings.keywordReplies = [];
+  function loadGreetings() {
+    if (!state.settings.greetingsList) {
+      state.settings.greetingsList = [];
     }
-    renderKeywordRepliesList();
+    renderGreetingsList();
   }
 
   function loadSettingsIntoUI() {
@@ -5115,6 +5369,6 @@
       autoSendImageResumeInput.checked = settings.useAutoSendImageResume;
     }
 
-    loadKeywordReplies();
+    loadGreetings();
   }
 })();
