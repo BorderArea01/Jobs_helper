@@ -1,0 +1,42 @@
+{
+  "name": "boss-helper-app",
+  "version": "1.0.0",
+  "description": "BOSS直聘求职助手桌面版",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dev": "electron . --dev",
+    "build": "electron-builder --win",
+    "pack": "electron-builder --dir"
+  },
+  "author": "Yangshengzhou",
+  "license": "AGPL-3.0-or-later",
+  "dependencies": {
+    "electron-store": "^8.2.0"
+  },
+  "devDependencies": {
+    "electron": "^33.2.0",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "com.yangshengzhou.boss-helper",
+    "productName": "BOSS海投助手",
+    "win": {
+      "target": "nsis",
+      "icon": "renderer/assets/icon.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "shortcutName": "BOSS海投助手"
+    },
+    "files": [
+      "main.js",
+      "preload/**",
+      "renderer/**",
+      "inject/**",
+      "lib/**"
+    ]
+  }
+}

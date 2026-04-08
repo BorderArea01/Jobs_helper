@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BOSS海投助手 - 控制面板</title>
+  <link rel="stylesheet" href="panel.css">
+</head>
+<body>
+
+  <!-- Header -->
+  <div class="header">
+    <img src="../assets/icon.png" alt="icon">
+    <div>
+      <h1>BOSS海投助手</h1>
+      <div class="subtitle">桌面版 v1.0.0</div>
+    </div>
+  </div>
+
+  <!-- Tabs -->
+  <div class="tabs">
+    <div class="tab active" data-tab="control">控制台</div>
+    <div class="tab" data-tab="chat-settings">聊天设置</div>
+    <div class="tab" data-tab="advanced">高级设置</div>
+    <div class="tab" data-tab="activation">激活</div>
+  </div>
+
+  <!-- Tab: Control -->
+  <div id="tab-control" class="tab-content active">
+    <!-- Job Page Controls -->
+    <div class="card">
+      <div class="card-title">职位页 - 批量海投</div>
+      <div class="form-group">
+        <label>职位名包含（逗号分隔）</label>
+        <input type="text" id="include-keywords" placeholder="如：前端,Java,Python">
+      </div>
+      <div class="form-group">
+        <label>工作地包含（逗号分隔）</label>
+        <input type="text" id="location-keywords" placeholder="如：北京,上海,深圳">
+      </div>
+      <button id="btn-start-jobs" class="btn btn-primary">启动海投</button>
+    </div>
+
+    <!-- Chat Page Controls -->
+    <div class="card">
+      <div class="card-title">聊天页 - 智能聊天</div>
+      <div class="form-group">
+        <label>沟通岗位包含（逗号分隔，留空不限）</label>
+        <input type="text" id="communication-keywords" placeholder="如：前端,开发">
+      </div>
+      <div class="form-group">
+        <label>沟通模式</label>
+        <div class="mode-selector">
+          <div class="mode-option active" data-mode="new-only">仅新消息</div>
+          <div class="mode-option" data-mode="auto">自动轮询</div>
+        </div>
+      </div>
+      <button id="btn-start-chat" class="btn btn-success">开始智能聊天</button>
+    </div>
+
+    <!-- Log -->
+    <div class="card">
+      <div class="card-title">运行日志</div>
+      <div id="log-panel" class="log-panel">
+        <div class="log-item" style="color:#6b7280;">等待启动...</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tab: Chat Settings -->
+  <div id="tab-chat-settings" class="tab-content">
+    <div class="card">
+      <div class="card-title">AI 角色设定</div>
+      <div class="form-group">
+        <textarea id="ai-role" rows="3" placeholder="设定AI的回复风格和角色"></textarea>
+      </div>
+      <div class="toggle-row">
+        <div>
+          <div class="toggle-label">AI 自动回复</div>
+          <div class="toggle-desc">检测到HR消息后自动生成回复</div>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="toggle-auto-reply">
+          <span class="slider"></span>
+        </label>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">自我介绍（打招呼消息）</div>
+      <div id="greetings-list"></div>
+      <button id="btn-add-greeting" class="btn btn-sm btn-outline" style="margin-top:8px;">+ 添加一条</button>
+    </div>
+  </div>
+
+  <!-- Tab: Advanced Settings -->
+  <div id="tab-advanced" class="tab-content">
+    <div class="card">
+      <div class="card-title">简历设置</div>
+      <div class="toggle-row">
+        <div>
+          <div class="toggle-label">自动发送附件简历</div>
+          <div class="toggle-desc">智能匹配岗位关键词选择简历</div>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="toggle-auto-resume">
+          <span class="slider"></span>
+        </label>
+      </div>
+      <div class="toggle-row">
+        <div>
+          <div class="toggle-label">自动发送图片简历</div>
+          <div class="toggle-desc">以图片形式发送简历（JPG）</div>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="toggle-auto-image-resume">
+          <span class="slider"></span>
+        </label>
+      </div>
+      <div id="image-resume-section" style="margin-top:10px;display:none;">
+        <div id="image-resume-list"></div>
+        <input type="file" id="image-resume-upload" accept="image/jpeg" style="display:none;" multiple>
+        <button id="btn-upload-image-resume" class="btn btn-sm btn-outline" style="margin-top:6px;">上传图片简历（JPG，最多5个）</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">筛选设置</div>
+      <div class="toggle-row">
+        <div>
+          <div class="toggle-label">排除猎头职位</div>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="toggle-exclude-headhunters">
+          <span class="slider"></span>
+        </label>
+      </div>
+      <div class="form-group" style="margin-top:10px;">
+        <label>招聘者活跃状态</label>
+        <div id="status-select" class="status-select">
+          <div class="status-chip active" data-status="不限">不限</div>
+          <div class="status-chip" data-status="在线">在线</div>
+          <div class="status-chip" data-status="刚刚活跃">刚刚活跃</div>
+          <div class="status-chip" data-status="今日活跃">今日活跃</div>
+          <div class="status-chip" data-status="3日内活跃">3日内活跃</div>
+          <div class="status-chip" data-status="本周活跃">本周活跃</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tab: Activation -->
+  <div id="tab-activation" class="tab-content">
+    <div class="card activation-card">
+      <div id="activation-status" style="display:none;">
+        <div class="activation-status">已激活</div>
+      </div>
+      <div id="activation-form">
+        <div style="font-size:15px;font-weight:600;margin-bottom:8px;">激活高级功能</div>
+        <div style="font-size:12px;color:var(--text-secondary);margin-bottom:12px;">
+          输入32位激活卡密以解锁全部功能
+        </div>
+        <input type="text" id="card-key-input" placeholder="请输入激活卡密" maxlength="32">
+        <button id="btn-activate" class="btn btn-primary" style="margin-top:10px;">激活</button>
+        <div id="activation-msg" style="margin-top:8px;font-size:12px;"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Status Bar -->
+  <div class="status-bar">
+    <div id="status-dot" class="status-dot"></div>
+    <span id="status-text">等待连接...</span>
+  </div>
+
+  <script src="panel.js"></script>
+</body>
+</html>
