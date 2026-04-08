@@ -1,0 +1,10 @@
+{
+  "extensionName": {
+    "message": "BOSS Bulk Apply Helper",
+    "description": "Extension name"
+  },
+  "extensionDescription": {
+    "message": "Job hunting tool! Developed by Yangshengzhou to improve BOSS Zhipin delivery efficiency, bulk communication, efficient job hunting",
+    "description": "Extension description"
+  }
+}

@@ -1,8 +1,9 @@
 {
   "manifest_version": 3,
-  "name": "BOSS海投助手",
+  "name": "__MSG_extensionName__",
   "version": "1.0.0",
-  "description": "求职工具！Yangshengzhou开发用于提高BOSS直聘投递效率，批量沟通，高效求职",
+  "description": "__MSG_extensionDescription__",
+  "default_locale": "zh_CN",
   "author": "Yangshengzhou",
   "homepage_url": "https://gitee.com/yangshengzhou",
   "icons": {
